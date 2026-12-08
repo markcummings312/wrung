@@ -384,17 +384,6 @@
       @media (prefers-color-scheme: dark) { .btn.primary { color: #06231f; } }
       .btn.amber { background: var(--amber); border-color: var(--amber); color: #3a2a00; }
       .btn.small { padding: 8px 14px; font-size: .85rem; }
-      /* voice entry: while listening, the mic button turns coral and
-         pulses so it's obvious the game is hearing you */
-      .btn.mic.listening {
-        background: var(--coral); border-color: var(--coral); color: #fff;
-        animation: micPulse 1.2s ease-in-out infinite;
-      }
-      @keyframes micPulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(217,72,15,.45); }
-        50% { box-shadow: 0 0 0 8px rgba(217,72,15,0); }
-      }
-      @media (prefers-reduced-motion: reduce) { .btn.mic.listening { animation: none; } }
       /* give-up stays deliberately quiet: small, muted, no fill until armed */
       .btn.quit {
         padding: 8px 10px; font-size: .78rem; font-weight: 600;
@@ -543,7 +532,6 @@
           <p class="message" id="message" aria-live="polite">Type your first step up.</p>
           <div class="actions">
             <button class="btn small" id="hintBtn" type="button">💡 Hint</button>
-            <button class="btn small mic hidden" id="micBtn" type="button" aria-label="Say your word out loud instead of typing">🎤 Say it</button>
             <button class="btn quit" id="quitBtn" type="button" aria-label="Give up and show the answer">Give up</button>
             <button class="btn small" id="restartBtn" type="button">↺ Restart ladder</button>
             <button class="btn small hidden" id="yesterdayBtn" type="button">Play yesterday's ladder</button>
@@ -569,7 +557,6 @@
           </div>
           <p><strong>The daily ladder is calm.</strong> There's no countdown and no way to fail the day — take two minutes or twenty. The small clock at the top is a <em>soft</em> timer: it's only there so you can race yesterday's you. Beat your personal best and the game will make a fuss about it.</p>
           <p><strong>Stuck?</strong> Tap Hint and you'll get the next word on a shortest path to the target. Hints are free and don't cost points.</p>
-          <p><strong>Hands-free:</strong> if your browser supports voice entry (Chrome works best), a <strong>🎤 Say it</strong> button sits next to Hint — tap it, say the whole word out loud, and it lands on the footprints and steps up for you. The first tap asks for microphone permission, and in Chrome the listening happens through Google's speech service, so it needs an internet connection. One catch: if you're playing inside another app's window and that window doesn't pass microphone access through, voice can't reach the game there — the game will say so if it happens, and it doesn't mean your microphone is broken. Everywhere else, typing works exactly as before.</p>
           <p><strong>Your score (out of 1,000):</strong> every finished ladder scores. You start at 1,000, lose <strong>1 point for every second</strong> on the clock, and <strong>100 points for every step past the shortest route</strong> — so a perfect route in 1:28 scores 912. Fast and direct wins; wandering costs you. Giving up scores nothing.</p>
           <p><strong>Truly stuck?</strong> The small <strong>Give up</strong> button next to Hint is the escape hatch: it stops the clock, leaves the day marked not solved (it never counts as a win), and shows you the full ladder so you can learn how it was done.</p>
           <p><strong>Want pressure?</strong> Speed Run gives you 75 seconds and a stack of short ladders. Solve one, the next appears instantly. When the clock hits zero, the run is over and your score is how many ladders you climbed.</p>
@@ -1070,7 +1057,6 @@
 
     /* ============ Loading puzzles ============ */
     function loadPuzzle(p, keepTimer) {
-      stopListening();
       puzzle = p;
       rungs = [p.start];
       input = ""; finished = false; gaveUp = false; hintsUsed = 0;
@@ -1766,146 +1752,6 @@
       updateBestStat();
     }
 
-    /* ============ Voice entry (hands-free) ============
-       Tap 🎤 Say it, say the whole word out loud, and it lands on the
-       footprints and steps up on its own — no spelling letter by
-       letter (recognition is far better at whole words, and every
-       guess here is a real word anyway). Uses the browser's built-in
-       speech recognition (Chrome / Edge, newer Safari); the button
-       only appears where the browser offers it, and typing is
-       untouched everywhere. Chrome sends the audio to Google's
-       speech service, so it needs an internet connection and a
-       one-time microphone permission. */
-    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var recog = null, listening = false;
-    function stopListening() {
-      if (recog && listening) { try { recog.stop(); } catch (e) {} }
-    }
-    function setupMic() {
-      if (!SpeechRec) return; /* unsupported browser: button stays hidden */
-      $("micBtn").classList.remove("hidden");
-      $("micBtn").addEventListener("click", toggleMic);
-    }
-    /* Is the mic unreachable because of the window around the game?
-       When the game runs embedded inside another app window that
-       hasn't passed microphone access through to it, speech
-       recognition can't raise a permission request at all — it just
-       fails instantly with "not-allowed", even though the
-       microphone itself works fine everywhere else. Detect that
-       case so the message can say so, instead of blaming browser
-       settings the player can't change from in here. */
-    function micBlockedByFrame() {
-      try {
-        if (window.self === window.top) return false;
-        var pp = document.permissionsPolicy || document.featurePolicy;
-        if (pp && typeof pp.allowsFeature === "function") return !pp.allowsFeature("microphone");
-      } catch (e) {}
-      return false;
-    }
-    function micFrameMessage() {
-      setMessage("Your microphone is fine — but the window WRUNG is running in isn't passing mic access through to the game, so voice can't reach it here. Typing works as always.", "error");
-    }
-    function toggleMic() {
-      if (listening) { stopListening(); return; }
-      if (finished) return;
-      if (mode === "speed" && !speed.running) {
-        setMessage("Start the run first — then tap 🎤 and say your word.", "");
-        return;
-      }
-      if (micBlockedByFrame()) { micFrameMessage(); return; }
-      /* Ask for the microphone directly before starting recognition.
-         Recognition on its own fails instantly with "not-allowed" in
-         windows where it can't raise the permission request (embedded
-         pages are the usual case); getUserMedia raises the real
-         request, and its answer separates "permission actually
-         denied" from "this window can't do voice at all". Once the
-         mic check passes, recognition starts with permission
-         already granted. */
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        setMessage("Asking for the microphone…", "");
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          startListening();
-        }).catch(function (err) {
-          if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
-            if (micBlockedByFrame()) { micFrameMessage(); }
-            else {
-              setMessage("Microphone permission is off for this page — allow the mic for this site in your browser settings, then tap 🎤 again. Typing works as always.", "error");
-            }
-          } else if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) {
-            setMessage("No microphone was found on this device — typing works as always.", "error");
-          } else {
-            setMessage("Couldn't reach the microphone — typing works as always.", "error");
-          }
-        });
-      } else {
-        startListening();
-      }
-    }
-    function startListening() {
-      recog = new SpeechRec();
-      recog.lang = "en-US";
-      recog.interimResults = false;
-      recog.maxAlternatives = 3;
-      recog.onresult = function (ev) {
-        /* prefer the alternative that is exactly the rung's length —
-           a mis-hear of the right length still plays fair, and the
-           usual rejections (not in the list, two letters changed)
-           explain themselves from there */
-        var res = ev.results[0], heard = "";
-        for (var i = 0; i < res.length; i++) {
-          var t = (res[i].transcript || "").toUpperCase().replace(/[^A-Z]/g, "");
-          if (t.length === puzzle.start.length) { heard = t; break; }
-          if (!heard) heard = t;
-        }
-        if (heard.length !== puzzle.start.length) {
-          setMessage("Heard “" + (heard || "…") + "” — say a whole " + puzzle.start.length + "-letter word.", "error");
-          shake();
-          return;
-        }
-        input = heard;
-        renderInput();
-        setMessage("Heard: " + heard + " — stepping " + (climbDown ? "down" : "up") + "…", "good");
-        /* a beat so the player sees the word land on the footprints
-           before it plays; the guard means a hand edit in that beat
-           wins and nothing is submitted over it */
-        setTimeout(function () {
-          if (!finished && input === heard) submitWord();
-        }, 550);
-      };
-      recog.onerror = function (ev) {
-        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
-          /* the mic itself already checked out above (or couldn't be
-             checked) — it's this window's speech service refusing,
-             so don't tell the player their microphone is blocked */
-          if (micBlockedByFrame()) { micFrameMessage(); }
-          else {
-            setMessage("Voice entry was blocked in this window — your microphone may be fine elsewhere, but this window won't pass it to the game. Typing works as always.", "error");
-          }
-        } else if (ev.error === "no-speech") {
-          setMessage("Didn't catch anything — tap 🎤 and say the whole word.", "error");
-        } else if (ev.error === "network") {
-          setMessage("Voice entry needs an internet connection in this browser — typing works as always.", "error");
-        } else if (ev.error !== "aborted") {
-          setMessage("Voice entry hiccupped — typing works as always.", "error");
-        }
-      };
-      recog.onend = function () {
-        listening = false;
-        var b = $("micBtn");
-        b.classList.remove("listening");
-        b.textContent = "🎤 Say it";
-      };
-      try {
-        recog.start();
-        listening = true;
-        var b = $("micBtn");
-        b.classList.add("listening");
-        b.textContent = "🎤 Listening…";
-        setMessage("Listening… say your whole word out loud.", "");
-      } catch (e) { /* a session was already running; its onend tidies up */ }
-    }
-
     /* ============ Keyboard ============ */
     function buildKeyboard() {
       var rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
@@ -1956,7 +1802,6 @@
     $("newPracticeBtn").addEventListener("click", loadPractice);
     $("startSpeedBtn").addEventListener("click", startSpeedRun);
     buildKeyboard();
-    setupMic();
     syncDayButtons();
     updateSessionLine();
     loadDaily();
