@@ -1,0 +1,1965 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>WRUNG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary { min-height: 2.75rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f4f6f5;
+        --surface: #ffffff;
+        --surface-2: #eef2f0;
+        --ink: #16211d;
+        --ink-soft: #4b5a54;
+        --ink-faint: #71827a;
+        --line: #d9e2dd;
+        --teal: #0f766e;
+        --teal-dark: #0b5e57;
+        --teal-soft: #d7ebe7;
+        --amber: #f2a007;
+        --amber-soft: #fdeec9;
+        --amber-ink: #6b4a00;
+        --coral: #d9480f;
+        --coral-soft: #fde3d7;
+        --good: #15803d;
+        --rail: #7d5230;
+        --rail-hi: #a97a44;
+        --rail-deep: #54350f;
+        --rung-wood: #c99e67;
+        --rung-wood-edge: #8a5f2c;
+        --ground: #5d4630;
+        --board-bg: radial-gradient(120% 90% at 50% 0%, #fdf9ee 0%, #f7eed9 55%, #efe0bf 100%);
+        --board-line: #dcc79c;
+        --shadow: 0 10px 30px rgba(18, 38, 32, .08);
+        --radius: 18px;
+        /* letter tiles: each rung is TWO shoe prints, a left and a
+           right foot, and every print is the SAME sole at the SAME
+           size — the exact outline of the Version B proof Mark
+           approved Dec 7 (viewBox 0 0 64 116: a print far longer than
+           it is wide, a rounded toe only modestly wider than the
+           heel, long nearly-straight sides with a gentle waist).
+           Print width is therefore locked to height by the proof's
+           own 64:116 ratio, whatever letters the print carries; a
+           print holding more letters just sets them a touch smaller.
+           The Dec 8 experiment — redrawing the sole wider for two-
+           and three-letter prints, until the prints were nearly as
+           wide as they were tall — is what flattened the silhouette
+           into the rounded "slice of bread" slab Mark kept flagging:
+           no outline reads as a shoe at those proportions. */
+        --tile-h: clamp(84px, 26vw, 104px);
+        --tile-w: calc(var(--tile-h) * 0.5517);
+        --pw2: var(--tile-w);
+        --pw3: var(--tile-w);
+        /* the two prints of a rung sit practically touching (Mark's
+           call, twice over: even at 1px the pair still read as two
+           separate words, because the sole artwork left empty margin
+           inside each tile). The sole is now cropped tight in its
+           viewBox so it fills its tile, and at this gap the two soles
+           land a few px apart at their widest — side by side, never
+           overlapping. Every rail, bar and ground width derives from
+           this variable via --half, so the rails stay flush against
+           the prints at any value */
+        --tile-gap: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101613;
+          --surface: #1a221e;
+          --surface-2: #232d28;
+          --ink: #edf3f0;
+          --ink-soft: #b7c4bd;
+          --ink-faint: #8a9a91;
+          --line: #33413a;
+          --teal: #2dd4bf;
+          --teal-dark: #5eead4;
+          --teal-soft: #123f3a;
+          --amber: #fbbf24;
+          --amber-soft: #453410;
+          --amber-ink: #fde68a;
+          --coral: #fb923c;
+          --coral-soft: #472a18;
+          --good: #4ade80;
+          --rail: #a97a44;
+          --rail-hi: #d9b078;
+          --rail-deep: #6e4525;
+          --rung-wood: #8a6a42;
+          --rung-wood-edge: #a37f4f;
+          --ground: #cbb59a;
+          --board-bg: radial-gradient(120% 90% at 50% 0%, #28322c 0%, #202923 55%, #1a221d 100%);
+          --board-line: #3d4a41;
+          --shadow: 0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+      .wrap { max-width: 600px; margin: 0 auto; padding: 18px 16px 56px; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      /* ---------- top strip ---------- */
+      .dateline {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        font-size: .85rem; color: var(--ink-soft); font-weight: 500;
+      }
+      .dateline .flame { color: var(--coral); font-weight: 700; white-space: nowrap; }
+      .brandline { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+      .brandline .logo { width: 64px; height: 64px; flex: none; display: block; }
+      .brandline .brand-text { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .brandline .brand {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+        font-size: 1.35rem; letter-spacing: .22em; color: var(--ink);
+      }
+      .brandline .tagline { color: var(--teal); font-weight: 700; font-style: italic; font-size: .98rem; }
+      .slogan {
+        margin: 10px 0 0; font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 700; font-size: 1.08rem; letter-spacing: .01em; color: var(--teal-dark);
+      }
+      .lede {
+        font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+        font-size: clamp(1.55rem, 6vw, 2.1rem); font-weight: 800; line-height: 1.08;
+        margin: 10px 0 4px; letter-spacing: -.01em;
+      }
+      .lede em { font-style: normal; color: var(--teal); }
+      .sub { margin: 0 0 16px; color: var(--ink-soft); font-size: .98rem; max-width: 46ch; }
+
+      /* ---------- mode tabs ---------- */
+      .tabs {
+        display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 4px;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 999px; padding: 4px; margin-bottom: 14px;
+      }
+      .tabs button {
+        border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft);
+        font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; padding: 8px 4px;
+      }
+      .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+      .tabs button .dot { color: var(--amber); }
+
+      /* ---------- puzzle card ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px;
+      }
+      .goal-row { display: flex; align-items: stretch; gap: 8px; }
+      .goal {
+        flex: 1; border-radius: 14px; padding: 10px 12px; text-align: center;
+      }
+      .goal .g-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+      .goal .g-word {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+        font-size: clamp(1.5rem, 7vw, 2rem); letter-spacing: .14em; line-height: 1.15;
+      }
+      .goal.start { background: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) { .goal.start { color: #06231f; } }
+      .goal.target { background: var(--amber-soft); color: var(--amber-ink); border: 2px dashed var(--amber); }
+      .goal-arrow {
+        align-self: center; display: flex; flex-direction: column; align-items: center; gap: 0;
+        color: var(--teal-dark); font-weight: 800; line-height: 1;
+      }
+      .goal-arrow .up { font-size: 1.35rem; }
+      .goal-arrow .up-word { font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+      .theme { text-align: center; color: var(--ink-soft); font-size: .9rem; margin: 10px 0 0; }
+      .theme strong { color: var(--ink); }
+
+      /* ---------- stat strip / timer ---------- */
+      .stats { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+      .stat {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 10px; text-align: center;
+      }
+      .stat .s-label { font-size: .66rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-faint); }
+      .stat .s-value { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.15rem; line-height: 1.25; }
+      .stat.timer .s-value { color: var(--teal-dark); }
+      .stat.timer.urgent .s-value { color: var(--coral); }
+      .stat.timer.urgent { border-color: var(--coral); background: var(--coral-soft); }
+
+      /* ---------- ladder board: start at the bottom, target at the top ---------- */
+      .board {
+        margin-top: 16px; position: relative; padding: 12px 10px 8px calc(var(--lane) + 8px);
+        background: var(--board-bg); border: 1px solid var(--board-line); border-radius: 14px;
+        /* the left lane holds the START HERE / FINISH HERE side labels, so
+           they sit outside the left rail with their own room and never
+           squeeze the ladder — Version B's label lane */
+        --lane: 104px;
+        /* half the width of one rung of prints; set per word length below
+           so the rails can sit flush against the first and last print.
+           A rung is two prints: 3-letter words split 2+1, 4-letter 2+2,
+           5-letter 3+2. */
+        --half: calc(var(--pw2) + var(--tile-gap) / 2);
+      }
+      .board.len-3, .input-tiles.len-3 { --half: calc((var(--pw2) + var(--tile-w) + var(--tile-gap)) / 2); }
+      .board.len-4, .input-tiles.len-4 { --half: calc(var(--pw2) + var(--tile-gap) / 2); }
+      .board.len-5, .input-tiles.len-5 { --half: calc((var(--pw3) + var(--pw2) + var(--tile-gap)) / 2); }
+      /* the ladder itself lives in an inner frame, so the rails and rung
+         bars centre on the prints even with the label lane widening the
+         board's left padding */
+      .ladder-inner { position: relative; }
+      /* the two side rails — pulled right in tight to the prints (Version
+         B): each rail sits ~1px from the nearest shoe print, a gap no
+         wider than the 2px between the two prints of a rung, and the wood
+         is richer — grain streaks over a multi-stop polished gradient */
+      .ladder-inner::before, .ladder-inner::after {
+        content: ""; position: absolute; top: 4px; bottom: 24px; width: 12px;
+        border-radius: 6px; z-index: 0;
+        background:
+          repeating-linear-gradient(0deg, rgba(43,24,4,.13) 0 2px, transparent 2px 9px),
+          linear-gradient(90deg, var(--rail) 0%, var(--rail-hi) 30%, var(--rail) 58%, var(--rail-hi) 85%, var(--rail) 100%);
+        box-shadow: inset 0 0 0 1px rgba(43,24,4,.35), inset 2px 0 3px rgba(255,226,170,.28), 0 2px 4px rgba(43,24,4,.25);
+      }
+      .ladder-inner::before { left: calc(50% - var(--half) - 13px); }
+      .ladder-inner::after { right: calc(50% - var(--half) - 13px); }
+      .rung { display: flex; justify-content: center; gap: var(--tile-gap); margin: 14px 0; position: relative; z-index: 1; }
+      /* the wooden bar each row of tiles stands on — spans rail centre to
+         rail centre, and rides low so it crosses behind the heel / bottom
+         third of the prints (the prints are z-index 1 and cover it), so
+         the feet stand ON the rung instead of floating between rungs */
+      .rung::before {
+        content: ""; position: absolute; z-index: 0;
+        left: calc(50% - var(--half) - 6px); right: calc(50% - var(--half) - 6px);
+        top: calc(var(--tile-h) * .8); transform: translateY(-50%); height: 15px; border-radius: 8px;
+        background:
+          repeating-linear-gradient(90deg, rgba(43,24,4,.10) 0 2px, transparent 2px 11px),
+          linear-gradient(180deg, var(--rung-wood) 0%, var(--rung-wood-edge) 62%, var(--rail) 100%);
+        box-shadow: inset 0 0 0 1px rgba(43,24,4,.26), 0 2px 4px rgba(43,24,4,.22);
+      }
+      /* letter tiles are shoe prints: ONE solid shoe-sole silhouette —
+         rounded toe at the top (pointing up the ladder), a gentle waist,
+         flowing unbroken into a rounded heel, with a clean blank face so
+         the letters sit on an empty print with nothing behind them — no
+         toes, no heel break, no tread lines, so it reads as a shoe
+         print, not a bare foot. Prints alternate left / right across
+         each rung and each rung up starts on the other shoe, but the
+         two prints of a rung sit exactly level with each other — same
+         height, same baseline — so the word reads straight across. */
+      .tile {
+        position: relative; z-index: 1;
+        height: var(--tile-h);
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+        font-size: clamp(1.25rem, 5.5vw, 1.65rem); text-transform: uppercase;
+      }
+      /* every print is the same width — the proof's one identical
+         sole — so p1/p2/p3 differ only in the letters they carry */
+      .tile.p1 { width: var(--tile-w); }
+      .tile.p2 { width: var(--pw2); }
+      .tile.p3 { width: var(--pw3); }
+      /* letters nearly fill the ball of the foot, the way they do on
+         the proof: a pair spans most of the print's width, so the
+         pair size tracks the print, and three letters set a touch
+         smaller to span the same ball */
+      .tile.p2 { font-size: clamp(1.12rem, 6.1vw, 1.52rem); }
+      .tile.p3 { font-size: clamp(.9rem, 4.2vw, 1.05rem); }
+      .tile .foot-svg {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));
+      }
+      /* prints stand upright, exactly as drawn on the proof; the
+         second print of a pair is mirrored, like a real right foot,
+         and the mirroring swaps sides rung by rung */
+      .tile:nth-child(even) .foot-svg { transform: scaleX(-1); }
+      .rung.flip .tile .foot-svg { transform: scaleX(-1); }
+      .rung.flip .tile:nth-child(even) .foot-svg { transform: none; }
+      .tile .foot-shape { fill: var(--surface); stroke: var(--line); stroke-width: 2; stroke-linejoin: round; }
+      .tile .t-letters {
+        position: relative; z-index: 1; display: flex; gap: .06em; width: 100%;
+        align-items: center; justify-content: center;
+        /* letters ride up on the ball of the foot, where the sole is
+           widest — lower down is the waist, too narrow for them */
+        transform: translateY(-.55em);
+        /* a whisper of shadow so the letters pop off the sole, borrowed
+           from Version C's contrast the way Mark asked on the B proof */
+        text-shadow: 0 1px 2px rgba(43,24,4,.22);
+      }
+      /* letters sit centred on each print and set tight, exactly as
+         on the proof — the word reads as one word because the prints
+         themselves are narrow and land practically touching, not
+         because the letters are spread or shoved toward the seam
+         (the wide-print era's .48em spread and ±.68em seam nudge are
+         gone: on the narrow sole they pushed letters off the ball).
+         Both prints share one baseline — same height, no offset, and
+         both prints' letters ride at the same height on the ball, so
+         the word sits level. */
+      .tile.p2 .t-letters, .tile.p3 .t-letters { gap: .07em; }
+      .tile .t-letter.changed { color: var(--teal-dark); }
+      .tile.changed .foot-shape { fill: var(--teal-soft); stroke: var(--teal); }
+      .rung.is-start .tile { color: #fff; }
+      .rung.is-start .tile .foot-shape { fill: var(--teal); stroke: var(--teal-dark); }
+      @media (prefers-color-scheme: dark) { .rung.is-start .tile { color: #06231f; } }
+      .rung.is-target .tile { color: #3a2a00; }
+      .rung.is-target .tile .foot-shape { fill: var(--amber); stroke: var(--amber); }
+      .rung.ghost .tile { color: var(--amber-ink); opacity: .85; }
+      .rung.ghost .tile .foot-svg { filter: none; }
+      .rung.ghost .tile .foot-shape { fill: var(--surface); stroke: var(--amber); stroke-dasharray: 6 4; }
+      .rung.revealed .tile { color: var(--amber-ink); }
+      .rung.revealed .tile .foot-shape { fill: var(--amber-soft); stroke: var(--amber); }
+      .rung.empty .tile { color: transparent; opacity: .45; }
+      .rung.empty .tile .foot-svg { filter: none; }
+      .rung.empty .tile .foot-shape { fill: transparent; stroke: var(--ink-faint); stroke-dasharray: 6 4; }
+      .rung.next .tile { color: var(--teal); opacity: 1; }
+      .rung.next .tile .foot-svg { filter: none; }
+      .rung.next .tile .foot-shape { fill: var(--surface); stroke: var(--teal); stroke-dasharray: 6 4; }
+      .rung-label { position: relative; z-index: 1; text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); margin: 2px 0; }
+      .rung-label.top { color: var(--amber-ink); }
+      .rung-label.bottom { color: var(--teal-dark); }
+      .rung-label.next-label { color: var(--teal-dark); font-size: .66rem; margin: -5px 0 -3px; }
+      /* START HERE / FINISH HERE side labels (Version B): each rides on the
+         rung row it names — the start row and the target row — vertically
+         centred on that rung, sitting in the board's left lane outside the
+         left rail with its arrow pointing straight at the rung. Because the
+         labels ride the rows, on MEGA WRUNG's descending legs (start row on
+         top, target row at the bottom) they swap ends automatically. */
+      .side-label {
+        position: absolute; z-index: 2; top: 50%;
+        left: calc(50% - var(--half) - 21px);
+        transform: translate(-100%, -50%);
+        font-size: .68rem; font-weight: 800; letter-spacing: .07em;
+        color: var(--teal-dark); white-space: nowrap; text-align: right;
+      }
+      .side-label .arr { color: var(--teal); margin-left: 2px; }
+      .side-label.finish { color: var(--amber-ink); }
+      .side-label.finish .arr { color: var(--amber); }
+      @media (max-width: 430px) {
+        .board { --lane: 88px; }
+        .side-label { font-size: .58rem; letter-spacing: .04em; }
+      }
+      .ground {
+        position: relative; z-index: 1; height: 7px; border-radius: 4px; margin: 10px auto 4px;
+        width: calc(var(--half) * 2 + 24px); max-width: 94%;
+        background: var(--ground); opacity: .55;
+      }
+
+      /* ---------- current input: the rung you are about to step up to ---------- */
+      .input-zone { margin-top: 14px; }
+      .next-rung-caption {
+        text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: .12em;
+        text-transform: uppercase; color: var(--teal-dark); margin-bottom: 6px;
+      }
+      .input-tiles {
+        position: relative; display: flex; justify-content: center; gap: var(--tile-gap);
+        min-height: calc(var(--tile-h) + 8px); padding: 4px 0;
+        --half: calc(var(--pw2) + var(--tile-gap) / 2);
+      }
+      .input-tiles::before {
+        content: ""; position: absolute; z-index: 0;
+        left: calc(50% - var(--half) - 6px); right: calc(50% - var(--half) - 6px);
+        top: calc(4px + var(--tile-h) * .8); transform: translateY(-50%); height: 15px; border-radius: 8px;
+        background:
+          repeating-linear-gradient(90deg, rgba(43,24,4,.10) 0 2px, transparent 2px 11px),
+          linear-gradient(180deg, var(--rung-wood) 0%, var(--rung-wood-edge) 62%, var(--rail) 100%);
+        box-shadow: inset 0 0 0 1px rgba(43,24,4,.26), 0 2px 4px rgba(43,24,4,.22);
+      }
+      .input-tiles .tile .foot-shape { fill: var(--surface); stroke: var(--ink-faint); }
+      .input-tiles .tile.filled .foot-shape { stroke: var(--ink); }
+      .input-tiles .tile.caret .foot-shape { stroke: var(--teal); stroke-width: 3.4; }
+      .message {
+        min-height: 1.5em; text-align: center; font-weight: 600; font-size: .95rem;
+        margin: 10px 4px 2px; color: var(--ink-soft);
+      }
+      .message.error { color: var(--coral); }
+      .message.good { color: var(--good); }
+      .shake { animation: shake .35s ease; }
+      @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+      @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+      .actions { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+      .btn {
+        font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+        border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+        color: var(--ink); padding: 10px 18px;
+      }
+      .btn:hover { border-color: var(--ink-faint); }
+      .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #06231f; } }
+      .btn.amber { background: var(--amber); border-color: var(--amber); color: #3a2a00; }
+      .btn.small { padding: 8px 14px; font-size: .85rem; }
+      /* voice entry: while listening, the mic button turns coral and
+         pulses so it's obvious the game is hearing you */
+      .btn.mic.listening {
+        background: var(--coral); border-color: var(--coral); color: #fff;
+        animation: micPulse 1.2s ease-in-out infinite;
+      }
+      @keyframes micPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(217,72,15,.45); }
+        50% { box-shadow: 0 0 0 8px rgba(217,72,15,0); }
+      }
+      @media (prefers-reduced-motion: reduce) { .btn.mic.listening { animation: none; } }
+      /* give-up stays deliberately quiet: small, muted, no fill until armed */
+      .btn.quit {
+        padding: 8px 10px; font-size: .78rem; font-weight: 600;
+        color: var(--ink-faint); background: transparent; border-color: transparent;
+      }
+      .btn.quit:hover { color: var(--coral); border-color: var(--line); }
+      .btn.quit.armed { color: var(--coral); border-color: var(--coral); background: var(--coral-soft); }
+
+      /* ---------- keyboard ---------- */
+      .keyboard { margin-top: 14px; display: grid; gap: 6px; }
+      .kb-row { display: flex; gap: 5px; justify-content: center; }
+      .key {
+        flex: 1 1 0; max-width: 44px; min-height: 52px; border: 0; border-radius: 9px;
+        background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+        font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 0;
+        text-transform: uppercase;
+      }
+      .key:active { background: var(--teal-soft); }
+      .key.wide { flex: 1.6 1 0; max-width: 74px; font-size: .78rem; letter-spacing: .04em; }
+
+      /* ---------- win / end panels ---------- */
+      .panel {
+        margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 16px;
+      }
+      .panel h2 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.45rem; margin: 0 0 4px; line-height: 1.15; }
+      .panel p { margin: 6px 0; color: var(--ink-soft); }
+      .celebrate { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+      .badge {
+        background: var(--amber-soft); color: var(--amber-ink); border: 1.5px solid var(--amber);
+        font-weight: 800; font-size: .88rem; border-radius: 999px; padding: 6px 14px;
+      }
+      .badge.teal { background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal); }
+      .score-hero {
+        margin: 12px 0 0; text-align: center; border-radius: 12px; padding: 12px 14px;
+        background: var(--amber-soft); border: 1.5px solid var(--amber); color: var(--amber-ink);
+      }
+      .score-hero .score-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+      .score-hero .score-value { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 2.1rem; line-height: 1.1; }
+      .score-hero .score-max { font-size: 1rem; font-weight: 700; opacity: .75; }
+      .score-hero .score-note { font-size: .85rem; font-weight: 600; margin-top: 2px; }
+      .result-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+      .result-grid .stat .s-value { font-size: 1.05rem; }
+      .result-grid .stat.beat { border-color: var(--amber); background: var(--amber-soft); }
+      .share-box {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; font-family: "IBM Plex Mono", monospace; font-size: .82rem;
+        white-space: pre-wrap; word-break: break-word; margin: 12px 0;
+      }
+      .panel .actions { justify-content: flex-start; }
+      .hidden { display: none !important; }
+
+      /* ---------- MEGA WRUNG progress map ---------- */
+      .wmap {
+        margin-bottom: 12px; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 12px 8px;
+      }
+      .wmap svg { display: block; margin: 0 auto; width: 100%; max-width: 300px; height: auto; transform-origin: 50% 50%; }
+      .wmap-caption { text-align: center; font-size: .85rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .wmap-caption strong { color: var(--ink); }
+
+      /* ---------- speed banner ---------- */
+      .speed-banner {
+        display: none; margin-top: 12px; border-radius: 12px; padding: 10px 14px;
+        background: var(--coral-soft); border: 1.5px solid var(--coral); color: var(--ink);
+        font-weight: 600; font-size: .92rem; text-align: center;
+      }
+      .speed-banner.on { display: block; }
+      .speed-banner strong { color: var(--coral); }
+
+      /* ---------- how to play ---------- */
+      .howto { margin-top: 22px; }
+      .howto summary {
+        cursor: pointer; font-weight: 800; font-family: "Bricolage Grotesque", sans-serif;
+        font-size: 1.05rem; padding: 10px 2px; list-style: none;
+      }
+      .howto summary::-webkit-details-marker { display: none; }
+      .howto summary::after { content: " +"; color: var(--teal); }
+      .howto[open ] summary::after { content: " –"; }
+      .howto .body { color: var(--ink-soft); font-size: .95rem; }
+      .howto .body strong { color: var(--ink); }
+      .mini-ladder { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: .85rem; }
+      .mini-ladder .ml-note { font-family: "DM Sans", sans-serif; font-weight: 600; font-size: .8rem; color: var(--ink-faint); width: 100%; }
+      .mini-ladder span { background: var(--surface); border: 1.5px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+      .mini-ladder span b { color: var(--teal); }
+      .mini-ladder i { font-style: normal; color: var(--ink-faint); }
+      footer { margin-top: 28px; text-align: center; color: var(--ink-faint); font-size: .82rem; }
+      .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+      .confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: fall 1.6s ease-in forwards; }
+      @keyframes fall { to { transform: translateY(105vh) rotate(560deg); opacity: .9; } }
+      @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="dateline">
+        <span id="dateLine">Today's ladder</span>
+        <span class="flame" id="sessionLine">🔥 Solved today: 0</span>
+      </div>
+      <div class="brandline"><img class="logo" src="data:image/webp;base64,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" alt="WRUNG logo — the letter W formed by wooden ladders, with three climbers scaling them" width="512" height="512" /><span class="brand-text"><span class="brand">WRUNG</span><span class="tagline">Wrung or right?</span></span></div>
+      <p class="slogan">Play Wrung... you can't go wrong.</p>
+      <h1 class="lede">Climb up the ladder from <em>one word</em> to another, one letter at a time.</h1>
+      <p class="sub">You start on the <strong>bottom rung</strong> and work your way up to the target waiting at the <strong>top</strong>. Every rung has to be a real word, and only <strong>one letter</strong> can change at a time. No failing, no lives — just you, the ladder, and the clock you're trying to beat: your own.</p>
+
+      <div class="tabs" role="tablist" aria-label="Game mode">
+        <button role="tab" id="tab-daily" aria-selected="true" data-mode="daily">Daily</button>
+        <button role="tab" id="tab-speed" aria-selected="false" data-mode="speed">Speed Run <span class="dot">●</span></button>
+        <button role="tab" id="tab-practice" aria-selected="false" data-mode="practice">Practice</button>
+        <button role="tab" id="tab-wclimb" aria-selected="false" data-mode="wclimb">MEGA WRUNG</button>
+      </div>
+
+      <section class="card" aria-label="Puzzle">
+        <div class="wmap hidden" id="wMapWrap">
+          <div id="wMapSvg"></div>
+          <div class="wmap-caption" id="wMapCaption"></div>
+        </div>
+        <div class="goal-row">
+          <div class="goal start"><div class="g-label" id="gStartLabel">Bottom rung · Start</div><div class="g-word" id="startWord">····</div></div>
+          <div class="goal-arrow" aria-hidden="true"><span class="up" id="goalArrowSym">↑</span><span class="up-word" id="goalArrowWord">Climb</span></div>
+          <div class="goal target"><div class="g-label" id="gTargetLabel">Top rung · Target</div><div class="g-word" id="targetWord">····</div></div>
+        </div>
+        <p class="theme" id="themeLine"></p>
+
+        <div class="stats">
+          <div class="stat timer" id="timerStat">
+            <div class="s-label" id="timerLabel">Your time</div>
+            <div class="s-value" id="timerValue">0:00</div>
+          </div>
+          <div class="stat">
+            <div class="s-label">Steps</div>
+            <div class="s-value" id="stepsValue">0</div>
+          </div>
+          <div class="stat">
+            <div class="s-label" id="bestLabel">Best time</div>
+            <div class="s-value" id="bestValue">—</div>
+          </div>
+        </div>
+
+        <div class="speed-banner" id="speedBanner">⚡ <strong>Speed Run:</strong> solve as many ladders as you can before the clock runs out. When it hits zero, the run ends — that's the only mode with a hard clock.</div>
+
+        <div class="board len-4" id="board" aria-label="Your ladder: start word on the bottom rung, target word on the top rung. Each new word takes you one rung higher."></div>
+
+        <div class="input-zone" id="inputZone">
+          <div class="next-rung-caption" id="nextCaption" aria-hidden="true">▲ Your next step up — the rung above your last word</div>
+          <div class="input-tiles len-4" id="inputTiles" aria-label="Your next word"></div>
+          <p class="message" id="message" aria-live="polite">Type your first step up.</p>
+          <div class="actions">
+            <button class="btn small" id="hintBtn" type="button">💡 Hint</button>
+            <button class="btn small mic hidden" id="micBtn" type="button" aria-label="Say your word out loud instead of typing">🎤 Say it</button>
+            <button class="btn quit" id="quitBtn" type="button" aria-label="Give up and show the answer">Give up</button>
+            <button class="btn small" id="restartBtn" type="button">↺ Restart ladder</button>
+            <button class="btn small hidden" id="yesterdayBtn" type="button">Play yesterday's ladder</button>
+            <button class="btn small hidden" id="todayBtn" type="button">Back to today's ladder</button>
+            <button class="btn small hidden" id="newPracticeBtn" type="button">🎲 New practice ladder</button>
+            <button class="btn small hidden" id="startSpeedBtn" type="button">▶ Start Speed Run</button>
+          </div>
+          <div class="keyboard" id="keyboard" aria-label="On-screen keyboard"></div>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="winPanel" aria-live="polite"></section>
+      <section class="panel hidden" id="speedPanel" aria-live="polite"></section>
+      <section class="panel hidden" id="quitPanel" aria-live="polite"></section>
+
+      <details class="howto">
+        <summary>How to play</summary>
+        <div class="body">
+          <p><strong>The idea (30 seconds to learn):</strong> the start word sits on the <strong>bottom rung</strong> of the ladder and the target word waits on the <strong>top rung</strong>. Climb up to it: each new rung changes <strong>exactly one letter</strong> from the rung below it, and every rung must be a real word. The dashed rungs show how many steps the shortest route still has to go.</p>
+          <div class="mini-ladder" aria-hidden="true">
+            <span class="ml-note">Bottom rung → top rung, read upwards:</span>
+            <span>C<b>O</b>LD</span><i>↑</i><span><b>C</b>ORD</span><i>↑</i><span><b>W</b>ORD</span><i>↑</i><span>W<b>O</b>RM</span><i>↑</i><span>WA<b>R</b>M</span>
+          </div>
+          <p><strong>The daily ladder is calm.</strong> There's no countdown and no way to fail the day — take two minutes or twenty. The small clock at the top is a <em>soft</em> timer: it's only there so you can race yesterday's you. Beat your personal best and the game will make a fuss about it.</p>
+          <p><strong>Stuck?</strong> Tap Hint and you'll get the next word on a shortest path to the target. Hints are free and don't cost points.</p>
+          <p><strong>Hands-free:</strong> if your browser supports voice entry (Chrome works best), a <strong>🎤 Say it</strong> button sits next to Hint — tap it, say the whole word out loud, and it lands on the footprints and steps up for you. The first tap asks for microphone permission, and in Chrome the listening happens through Google's speech service, so it needs an internet connection. One catch: if you're playing inside another app's window and that window doesn't pass microphone access through, voice can't reach the game there — the game will say so if it happens, and it doesn't mean your microphone is broken. Everywhere else, typing works exactly as before.</p>
+          <p><strong>Your score (out of 1,000):</strong> every finished ladder scores. You start at 1,000, lose <strong>1 point for every second</strong> on the clock, and <strong>100 points for every step past the shortest route</strong> — so a perfect route in 1:28 scores 912. Fast and direct wins; wandering costs you. Giving up scores nothing.</p>
+          <p><strong>Truly stuck?</strong> The small <strong>Give up</strong> button next to Hint is the escape hatch: it stops the clock, leaves the day marked not solved (it never counts as a win), and shows you the full ladder so you can learn how it was done.</p>
+          <p><strong>Want pressure?</strong> Speed Run gives you 75 seconds and a stack of short ladders. Solve one, the next appears instantly. When the clock hits zero, the run is over and your score is how many ladders you climbed.</p>
+          <p><strong>MEGA WRUNG — the big one:</strong> look at the logo: the W is four ladders. But nobody starts climbing at the top of a ladder — so when a run begins, the W <strong>spins 180° into an M</strong>, and you climb the M from the bottom left: <strong>up</strong> a 4-letter ladder, <strong>down</strong> a short-route 4-letter ladder (easier — you're descending), <strong>up</strong> a 4-letter ladder again, then <strong>down</strong> a final short-route ladder to finish at the bottom right — back on the ground where you started. The little map at the top lights up ladder by ladder as you finish each one. Every ladder scores out of 1,000 just like the daily, and your <strong>MEGA WRUNG total is the sum — out of 4,000</strong>. Finish all four and you get the Dub. Give up on any ladder and the run ends right there with no MEGA WRUNG total, same as quitting a single ladder earns no score.</p>
+        </div>
+      </details>
+
+      <footer>One new ladder every day · Come back tomorrow and beat your time</footer>
+    </div>
+    <div class="confetti hidden" id="confetti" aria-hidden="true"></div>
+
+    <script>
+    "use strict";
+    /* ============ Puzzles: path = one shortest route; extra = real
+       neighbour words added to the dictionary so other routes can work too. */
+    var PUZZLES = [
+      { start: "COLD", target: "WARM", theme: "From chilly to toasty", path: ["COLD","CORD","WORD","WORM","WARM"],
+        extra: "GOLD HOLD FOLD SOLD TOLD MOLD BOLD CORK CARD WARD WARE WORN WORK WART FARM HARM FORM DORM" },
+      { start: "HEAD", target: "TAIL", theme: "Top to bottom", path: ["HEAD","HEAL","TEAL","TELL","TALL","TAIL"],
+        extra: "DEAD BEAD LEAD READ MEAD HEED HEEL FEEL PEEL DEAL SEAL REAL VEAL HEAP HEAR HEAT FAIL MAIL RAIL PAIL SAIL WAIL FALL BALL CALL WALL MALL HALL FELL SELL WELL BELL CELL DELL YELL TEAK TEAR TEAS" },
+      { start: "LOVE", target: "HATE", theme: "A change of heart", path: ["LOVE","LONE","LANE","LATE","HATE"],
+        extra: "COVE MOVE DOVE ROVE WOVE LIVE LIFE LICE LIME LINE BONE CONE GONE HONE PONE TONE ZONE CANE MANE PANE SANE WANE DATE FATE GATE MATE PATE RATE SATE HAVE HAZE HALE" },
+      { start: "FOOL", target: "SAGE", theme: "From silly to wise", path: ["FOOL","POOL","POLL","PALL","PALE","SALE","SAGE"],
+        extra: "COOL TOOL FOAL FOUL FOIL ROLL TOLL PALS MALE TALE DALE GALE SAME LAME SAGA PAGE CAGE RAGE WAGE GAGE" },
+      { start: "MICE", target: "RATS", theme: "Bigger rodents", path: ["MICE","MACE","MATE","RATE","RATS"],
+        extra: "DICE RICE NICE VICE MIRE MIKE MILE MINE MITE MAGE MAKE MANE MARE DATE FATE GATE HATE LATE PATE BATS CATS EATS FATS HATS MATS OATS PATS RACE RAKE RARE RAVE RAZE" },
+      { start: "CAKE", target: "EATS", theme: "Time for a snack", path: ["CAKE","BAKE","BARE","BARS","EARS","EATS"],
+        extra: "LAKE MAKE SAKE TAKE WAKE BALE BANE BARK BARN BASS CARS FARS JARS MARS OARS TARS EARN BATS CATS FATS HATS MATS OATS PATS RATS" },
+      { start: "SAND", target: "WAVE", theme: "A day at the beach", path: ["SAND","BAND","BANE","WANE","WAVE"],
+        extra: "LAND HAND SANG SANK BEND BIND BOND BALE BARE BASE CANE DANE LANE MANE PANE SANE VANE WADE WAGE WAKE WALE WARE WAVY" },
+      { start: "WORD", target: "GAME", theme: "You are playing one", path: ["WORD","WARD","WARE","CARE","CAME","GAME"],
+        extra: "CORD COLD WORM WORK WORN CORK GOLD HARD WART DARE FARE MARE PARE RARE TARE CAMP DAME FAME NAME SAME TAME GALE GATE" },
+      { start: "CODE", target: "DATA", theme: "For the computer crowd", path: ["CODE","NODE","NOTE","DOTE","DATE","DATA"],
+        extra: "COPE CORE COKE MODE NODS COTE MOTE DADA DALE DAME DANE DARE GATE LATE MATE PATE RATE SATE" },
+      { start: "FLOUR", target: "BREAD", theme: "Baking, step by step", path: ["FLOUR","FLOOR","FLOOD","BLOOD","BROOD","BROAD","BREAD"],
+        extra: "FLOSS FLORA BLOOM BROOM GROOM BREED CREED GREED POWER TOWER LOWER COWER" },
+      { start: "CAT", target: "DOG", theme: "The classic pet swap", path: ["CAT","COT","COG","DOG"],
+        extra: "BAT FAT HAT MAT PAT RAT SAT VAT CAB CAN CAP CAR BOT BOG FOG LOG JOG" },
+      { start: "TEA", target: "POT", theme: "Brew time", path: ["TEA","PEA","PET","POT"],
+        extra: "SEA SET SAT PAT PIT TOP TOT TAP TIP PEP POP MOP" },
+      { start: "EYE", target: "LID", theme: "Blink and you miss it", path: ["EYE","DYE","DIE","LIE","LID"],
+        extra: "BYE RYE LYE PIE TIE VIE BID DID HID KID MID RID" }
+    ];
+    var W3 = ("ACE ACT ADD ADS AGE AGO AID AIM AIR ALE ALL AND ANT ANY APE APP APT ARC ARE ARK ARM ART ASH ASK ATE AWE AXE AYE BAD BAG BAM BAN BAR BAT BAY BED BEE BEG BET BIB BID BIG BIN BIT BOA BOO BOP BOW BOX BOY BRA BRO BUD BUG BUN BUS BUT BUY CAB CAN CAP CAR CAT COB COD COG CON COP COT COW CRY CUB CUE CUP CUT DAB DAD DAM DAY DEN DEW DID DIE DIG DIM DIN DIP DOC DOE DOG DOT DRY DUB DUE DUG DUO DYE EAR EAT EGG EGO ELF ELK ELM EMU END ERA ERR EVE EYE FAN FAR FAT FAX FED FEE FEW FIG FIN FIR FIT FIX FLU FLY FOB FOG FOR FOX FRY FUN FUR GAG GAL GAP GAS GAY GEL GEM GET GIF GIG GIN GOD GOO GOT GUM GUN GUT GUY GYM HAD HAM HAS HAT HAY HEM HEN HER HEW HEX HEY HID HIM HIP HIS HIT HOG HOP HOT HOW HUB HUE HUG HUH HUM HUT ICE ILL INK INN ION ITS IVY JAB JAM JAR JAW JET JOB JOG JOT JOY JUG JUT KEG KEN KEY KID KIN KIT LAB LAD LAG LAM LAP LAW LAX LAY LED LEG LEI LET LID LIE LIP LIT LOB LOG LOT LOW LUG MAD MAN MAP MAR MAT MAX MAY MEN MET MEW MIX MOB MOM MOO MOP MOW MUD MUG MUM NAB NAG NAP NET NEW NIL NIP NOD NOR NOT NOW NUB NUT OAK OAR OAT ODD ODE OFF OIL OLD ONE OOH OPT ORB ORE OUR OUT OWE OWL OWN PAD PAL PAN PAR PAT PAW PAY PEA PEE PEG PEN PEP PER PET PEW PIC PIE PIG PIN PIT PLY POD POP POT POW PRO PRY PUB PUD PUG PUN PUP PUS PUT RAG RAM RAN RAP RAT RAW RAY RED REF REG REP RIB RID RIG RIM RIP ROB ROD ROE ROT ROW RUB RUE RUG RUM RUN RUT RYE SAD SAG SAL SAP SAT SAW SAY SEA SEE SET SEW SEX SHE SHY SIN SIP SIR SIS SIT SIX SKI SKY SLY SOB SOD SON SOP SOW SOY SPA SPY SUB SUE SUM SUN SUP TAB TAD TAG TAM TAN TAP TAR TAT TAX TEA TED TEE TEN THE THY TIC TIE TIN TIP TNT TOE TOG TOM TON TOO TOP TOT TOW TOY TRY TUB TUG TUM TUN TWO UFO URN USE VAN VAT VET VIA VIE VOW WAR WAS WAX WAY WEB WED WEE WET WHO WHY WIG WIN WIT WOE WOK WON WOO WOW YAK YAM YAP YAW YAY YEA YEN YEP YES YET YIN YIP YOU YUP ZAG ZAP ZEN ZIG ZIP ZOO").split(" ");
+    /* Common-word lists: the everyday 3-, 4- and 5-letter words the game
+       accepts on any ladder, on top of each puzzle's own path + extras.
+       Bulk audit Dec 3, 2026: every 3/4/5-letter word in the first20hours
+       20,000-word frequency list was checked against these lists; 956
+       missing common words were screened in (names, places, brands,
+       acronyms and profanity screened out, as with the original lists)
+       and the solver re-verified all 13 daily puzzles and both MEGA WRUNG
+       pools — every shortest route is exactly as long as before. */
+    var GENERIC4 = "ABLE ACES ACID ACNE ACRE ACTS ADDS AFRO AGED AGES AIDE AIMS AKIN ALLY ALOE ALSO ALTO AMEN AMID AMMO ANTE ANTI ANTS APEX AQUA ARCH AREA ARID ARMS ARMY ARTS ASKS ATOM AUNT AURA AUTO AVID AWAY AXES AXIS AXLE BABE BABY BACK BAGS BAIT BALD BALK BANG BANK BANS BARB BASH BATH BAYS BEAM BEAN BEAR BEAT BEDS BEEF BEEN BEER BEES BELT BENT BEST BETA BETS BIAS BIDS BIKE BILL BINS BIRD BITE BITS BLAH BLEW BLOC BLOW BLUE BLUR BOAT BODY BOLT BOMB BOOK BOOM BOOT BORE BORN BOSS BOTH BOTS BOUT BOWL BOWS BOYS BRAS BREW BUCK BUDS BUFF BUGS BULB BULK BULL BUMP BUNK BURN BURR BURY BUSH BUST BUSY BUTT BUYS BUZZ BYTE CAFE CALF CALM CAMS CANS CANT CAPE CAPS CARP CART CASE CASH CAST CAVE CENT CHAP CHAR CHAT CHEF CHEM CHEW CHIC CHIN CHIP CHOP CHOW CITE CITY CLAD CLAM CLAN CLAW CLAY CLIP CLUB CLUE COAL COAT COED COIN COLA COLT COMA COMB COME CONS COOK COOP COPS COPY CORN COST COUP COWS COZY CRAB CRAP CREW CRIB CROP CROW CUBE CUBS CUES CUFF CULT CUPS CURB CURE CURL CUTE CUTS DADS DAMN DAMP DAMS DARK DART DASH DAWN DAYS DEAF DEAR DEBT DECK DEED DEEP DEER DELI DEMO DENT DENY DESK DIAL DIED DIES DIET DIFF DIME DING DIRE DIRT DISC DISH DISK DIVA DIVE DOCK DOCS DOES DOGS DOLL DOME DONE DOOM DOOR DOSE DOTS DOWN DRAG DRAW DREW DRIP DROP DRUG DRUM DUAL DUCK DUCT DUDE DUEL DUES DUKE DULL DULY DUMB DUMP DUNE DUST DUTY DYES EACH EASE EAST EASY ECHO EDGE EDIT EGGS ELSE ENDS ENVY EPIC EURO EVEN EVER EVIL EXAM EXIT EXPO EYED EYES FACE FACT FADE FAIR FAKE FANS FAST FAUX FEAR FEAT FEED FEES FEET FELT FERN FIGS FILE FILL FILM FIND FINE FINS FIRE FIRM FISH FIST FITS FIVE FLAG FLAP FLAT FLEA FLED FLEE FLEW FLEX FLIP FLOP FLOW FLUX FOAM FOLK FONT FOOD FOOT FORD FORE FORK FORT FOUR FREE FROG FROM FUEL FULL FUND FUNK FURY FUSE GAIN GALA GANG GAPS GAVE GAYS GAZE GEAR GEEK GEMS GENE GETS GIFT GIGS GIRL GIVE GLAD GLEN GLOW GLUE GOAL GOAT GODS GOES GOLD GOLF GONG GOOD GORE GOTH GOWN GRAB GRAD GRAM GRAY GREW GREY GRID GRIM GRIN GRIP GROW GULF GULL GUNS GURU GUTS GUYS GYMS HACK HAHA HAIR HALF HALO HALT HAND HANG HARD HARE HARP HASH HAUL HAWK HECK HELD HELL HELM HELP HEMP HERB HERD HERE HERO HERS HIDE HIGH HIKE HILL HINT HIPS HIRE HITS HOLE HOLY HOME HOOD HOOK HOOP HOPE HORN HOSE HOST HOUR HUBS HUGE HUGS HULK HULL HUNG HUNK HUNT HURT HUSH HYMN HYPE ICON IDEA IDLE IDOL INCH INFO INKS INNS INTO IONS IRIS IRON ISLE ITEM JACK JADE JAIL JAMS JAWS JAYS JAZZ JEEP JERK JEST JETS JOBS JOIN JOKE JOLT JOSH JOTS JOWL JOYS JUDO JUGS JUMP JUNE JUNK JURY JUST JUTE JUTS KEEN KEEP KENO KEPT KEYS KICK KIDS KILL KIND KING KINK KINS KISS KITE KITS KIWI KNEE KNEW KNIT KNOB KNOT KNOW LABS LACE LACK LADY LAID LAMB LAMP LAPS LAST LAVA LAWN LAWS LAYS LAZY LEAF LEAK LEAN LEAP LEFT LEGS LEND LENS LENT LESS LEST LETS LEVY LIAR LICK LIED LIES LIEU LIFE LIFT LIKE LILY LIMB LIMO LIMP LINE LINK LION LIPS LISP LIST LOAD LOAN LOCK LOGO LOGS LONG LOOK LOOP LORD LOSE LOSS LOST LOTS LOUD LOWS LUCK LUMP LUNG LURE LUSH LYNX MADE MAID MAIN MANY MAPS MARK MART MASK MASS MAST MATH MAYO MAZE MEAL MEAN MEAT MEET MELT MEMO MENS MENU MERE MESA MESH MESS META MILD MILK MILL MIME MIND MINI MINT MISS MIST MOCK MODS MOJO MOLE MOMS MONK MONO MOOD MOON MORE MOSS MOST MUCH MUGS MULE MUSE MUST MUTE MYTH NAIL NAVY NEAR NEAT NECK NEED NEON NERD NEST NETS NEWS NEXT NINE NONE NOON NOPE NORM NOSE NOUN NOVA NUDE NUKE NULL NUTS OAKS OATH OBEY ODDS ODOR OILS OKAY OMIT ONCE ONES ONLY ONTO ONYX OPAL OPEN ORAL OURS OVAL OVEN OVER OWED OWLS OWNS PACE PACK PACT PADS PAID PAIN PAIR PALM PANS PANT PAPA PARK PART PASS PAST PATH PAYS PEAK PEAR PEAS PECK PEEK PEEL PEEN PEEP PEER PEGS PENS PESO PEST PETS PICK PICS PIER PIES PIGS PIKE PILE PILL PINE PING PINK PINS PINT PIPE PITS PITY PLAN PLAY PLEA PLOT PLUG PLUM PLUS POEM POET POLE POLO POLY POND PONY POOR POPE POPS PORK PORT POSE POST POTS POUR PRAY PREP PREY PROD PROM PROP PROS PUBS PUFF PULL PULP PUMP PUNK PUNT PURE PUSH PUTS QUAD QUIT QUIZ RACK RAID RAIN RAMP RANG RANK RANT RASH RAYS REAP REAR REED REEF REEL RELY RENT REPS REST RIBS RICH RIDE RIMS RING RIOT RIPE RISE RISK RITE ROAD ROBE ROCK RODE RODS ROLE ROOF ROOM ROOT ROPE ROSE ROWS RUBY RUGS RUIN RULE RUNS RUSH RUST SACK SAFE SAID SALT SAVE SAWS SAYS SCAM SCAN SCAR SEAM SEAS SEAT SECT SEED SEEK SEEM SEEN SEES SELF SEMI SEND SENT SETS SEXY SHED SHIN SHIP SHOE SHOP SHOT SHOW SHUT SICK SIDE SIGH SIGN SILK SING SINK SINS SITE SITS SIZE SKIN SKIP SKIS SLAB SLAM SLAP SLIM SLIP SLOT SLOW SLUG SNAP SNOW SOAK SOAP SOAR SOCK SODA SOFA SOFT SOIL SOLE SOLO SOME SONG SONS SOON SORT SOUL SOUP SOUR SPAM SPAN SPAS SPEC SPIN SPIT SPOT SPUN SPUR STAB STAG STAR STAT STAY STEM STEP STEW STIR STOP STUB STUD SUBS SUCH SUCK SUED SUIT SUMS SUNG SUNS SURE SURF SWAN SWAP SWIM SYNC TABS TACK TACO TAGS TALK TANG TANK TAPE TAPS TASK TAXI TEAM TECH TEEN TEES TEMP TEND TENS TENT TERM TEST TEXT THAN THAT THEM THEN THEY THIN THIS THUG THUS TICK TIDE TIDY TIED TIER TIES TIFF TIKI TILE TILL TILT TIME TINY TIPS TIRE TOES TOMB TONS TOOK TOPS TORN TOSS TOTE TOUR TOWN TOYS TRAP TRAY TREE TREK TRIM TRIO TRIP TRUE TUBE TUBS TUCK TUNA TUNE TURN TWIN TYPE TYPO UGLY UNDO UNIT UNTO UPON URGE USED USER USES VAIN VANS VARY VASE VAST VEIN VENT VERB VERY VEST VETO VETS VIBE VIEW VINE VISA VOID VOLT VOTE VOWS WAIT WALK WAND WANT WARN WARP WARS WASH WATT WAYS WEAK WEAR WEBS WEED WEEK WELD WENT WERE WEST WHAT WHEN WHIP WHOM WIDE WIFE WIGS WILD WILL WIND WINE WING WINK WINS WIPE WIRE WISE WISH WITH WOES WOKE WOLF WOOD WOOL WORE WRAP YARD YARN YEAH YEAR YOGA YOUR ZERO ZEST ZINC ZOOM";;
+    var GENERIC5 = "ABBEY ABIDE ABOUT ABOVE ABUSE ACIDS ACORN ACRES ACTED ACTOR ACUTE ADAPT ADDED ADMIN ADMIT ADOPT ADULT AFTER AGAIN AGENT AGILE AGING AGREE AHEAD AIDED AIDES AIMED AIRED AISLE ALARM ALBUM ALERT ALGAE ALIAS ALIEN ALIGN ALIKE ALIVE ALLEY ALLOW ALLOY ALONE ALONG ALOUD ALPHA ALTAR ALTER AMBER AMEND AMINO AMONG AMPLE ANGEL ANGER ANGLE ANGRY ANIME ANKLE ANNEX APART APPLE APPLY APRIL APRON ARBOR AREAS ARENA ARGUE ARISE ARMED ARMOR AROMA AROSE ARRAY ARROW ASHES ASIDE ASKED ASPEN ASSET ATLAS ATOMS ATTIC AUDIO AUDIT AUTOS AVAIL AVOID AWAIT AWAKE AWARD AWARE AWFUL BACKS BACON BADGE BADLY BAGEL BAKED BAKER BAKES BALLS BALMY BANANA BANDS BANJO BANKS BARON BASED BASES BASIC BASIL BASIN BASIS BATCH BATHS BATON BEACH BEADS BEAMS BEANS BEARD BEARS BEAST BEATS BEERS BEGAN BEGIN BEGUN BEIGE BEING BELLE BELLS BELLY BELOW BELTS BENCH BERRY BIKER BIKES BILLS BINDS BINGO BIRCH BIRDS BIRTH BISON BITES BLACK BLADE BLAME BLAND BLANK BLAST BLAZE BLEED BLEND BLESS BLIND BLINK BLISS BLITZ BLOCK BLOND BLOWN BLOWS BLUES BLUFF BLUNT BLUSH BOARD BOATS BOGUS BOLTS BOMBS BONDS BONES BONUS BOOKS BOOST BOOTH BOOTS BORED BORNE BOUND BOWEL BOWLS BOXED BOXER BOXES BRACE BRAIN BRAKE BRAND BRASS BRAVE BRAVO BREAK BRICK BRIDE BRIEF BRING BROKE BROOK BROWN BRUSH BUCKS BUDDY BUGGY BUILD BUILT BULBS BULLS BUNCH BUNNY BURNS BURNT BURST BUSES BUTTS BUYER BYTES CABIN CABLE CACHE CADET CAFES CAGES CAKES CALLS CAMEL CAMPS CANAL CANDY CANOE CANON CARDS CARED CARES CARGO CAROL CARRY CARTS CASES CASTS CATCH CATER CAUSE CAVES CEASE CEDAR CELLO CELLS CENTS CHAIN CHAIR CHALK CHAMP CHAOS CHARM CHART CHASE CHATS CHEAP CHEAT CHECK CHEEK CHEER CHEFS CHESS CHEST CHICK CHIEF CHILD CHILI CHILL CHIPS CHOIR CHORD CHOSE CHUNK CIDER CIGAR CIRCA CITED CITES CIVIC CIVIL CLAIM CLAMP CLASH CLASS CLEAN CLEAR CLERK CLICK CLIFF CLIMB CLIPS CLOCK CLONE CLOSE CLOTH CLOUD CLOWN CLUBS CLUES COACH COAST COATS COBRA COCOA CODED CODES COINS COLON COLOR COLTS COMBO COMES COMET COMIC COMMA CONDO COOKS CORAL CORDS CORES CORPS COSTS COUCH COUGH COULD COUNT COUPE COURT COVER CRACK CRAFT CRANE CRANK CRAPS CRASH CRATE CRAWL CRAZY CREAM CREEK CREEP CREST CREWS CRIED CRIES CRIME CRISP CROPS CROSS CROWD CROWN CRUDE CRUEL CRUSH CRUST CRYPT CUBES CUBIC CURED CURLY CURRY CURSE CURVE CYBER CYCLE DADDY DAILY DAIRY DAISY DANCE DARTS DATED DATES DEALS DEALT DEATH DEBIT DEBTS DEBUG DEBUT DECAY DECKS DECOR DEEDS DELAY DELTA DEMON DENIM DENSE DEPOT DEPTH DERBY DESKS DETER DEVIL DIARY DIETS DIGIT DINER DIRTY DISCO DISCS DISKS DITCH DIVER DODGE DOING DOLLS DOLLY DONOR DOORS DOSES DOUBT DOUGH DOWNS DOZEN DRAFT DRAIN DRAMA DRANK DRAWN DRAWS DREAD DREAM DRESS DRIED DRIFT DRILL DRINK DRIVE DROPS DROVE DRUGS DRUMS DRUNK DRYER DUCKS DUKES DUMMY DUNES DUSTY DWARF DWELL DYING EAGER EAGLE EARLY EARNS EARTH EATEN EATER EBONY EDGES EDITS EIGHT ELBOW ELDER ELECT ELITE EMAIL EMPTY ENDED ENEMY ENJOY ENTER ENTRY EPOXY EQUAL EQUIP ERASE ERROR ESSAY EUROS EVENT EVERY EXACT EXAMS EXCEL EXILE EXIST EXITS EXTRA FABLE FACED FACES FACTS FADED FAILS FAINT FAIRS FAIRY FAITH FAKES FALLS FALSE FANCY FARES FARMS FATAL FATTY FAULT FAUNA FAVOR FEARS FEAST FEEDS FEELS FENCE FERRY FETCH FEVER FEWER FIBER FIELD FIERY FIFTH FIFTY FIGHT FILED FILES FILLS FILMS FILTH FINAL FINCH FINDS FINED FINES FIRED FIRES FIRMS FIRST FIXED FIXES FLAGS FLAIR FLAME FLARE FLASH FLATS FLAWS FLEET FLESH FLICK FLIES FLINT FLIRT FLOAT FLOCK FLOWN FLOWS FLUID FLUSH FLUTE FLYER FOCAL FOCUS FOLDS FOLKS FONTS FOODS FOOLS FORCE FORGE FORKS FORMS FORTE FORTH FORTY FORUM FOUND FRAME FRAUD FREAK FREED FRESH FRIED FRIES FROGS FRONT FROST FRUIT FUDGE FUELS FULLY FUNDS FUNGI FUNKY FUNNY FURRY FUZZY GAINS GAMER GAMES GAMMA GANGS GASES GATES GAUGE GEARS GEEKS GENES GENIE GENRE GENUS GHOST GIANT GIFTS GIRLS GIVEN GIVES GLAND GLASS GLIDE GLOBE GLORY GLOSS GLOVE GNOME GOALS GOATS GOING GOODS GOOSE GORGE GOWNS GRABS GRACE GRADE GRAIN GRAMS GRAND GRANT GRAPE GRAPH GRASP GRASS GRAVE GREAT GREEN GREET GRIEF GRILL GRIND GRIPS GROSS GROUP GROVE GROWN GROWS GUARD GUESS GUEST GUIDE GUILD GUILT HABIT HACKS HAIRY HANDS HANDY HANGS HAPPY HARDY HARSH HATCH HATED HATES HAVEN HAVOC HAWKS HAZEL HEADS HEARD HEARS HEART HEATH HEATS HEAVE HEAVY HEDGE HEELS HELLO HELPS HENCE HERBS HIDES HIGHS HILLS HINGE HINTS HIRED HIRES HITCH HOBBY HOLDS HOLES HOLLY HOMES HONED HONES HONEY HONOR HOODS HOOKS HOOPS HOPED HOPES HORDE HORNS HORSE HOSTS HOTEL HOUND HOURS HOUSE HUMAN HUMOR HURRY HURTS HUSKY HYPER ICONS IDEAL IDEAS IDIOT IMAGE IMPLY INDEX INLET INNER INPUT INTER INTRO IRONS IRONY ISLES ISSUE ITEMS IVORY JACKS JEANS JELLY JEWEL JOINS JOINT JOKES JOLLY JUDGE JUICE JUICY JUMBO JUMPS KARMA KAYAK KEEPS KICKS KILLS KINDS KINGS KIOSK KITTY KNEES KNIFE KNOBS KNOCK KNOTS KNOWN KNOWS LABEL LABOR LACKS LADEN LAKES LAMPS LANDS LANES LARGE LASER LASTS LATER LATEX LAUGH LAYER LEADS LEAKS LEARN LEASE LEAST LEAVE LEGAL LEMON LEVEL LEVER LIFTS LIGHT LIKED LIKES LILAC LIMBS LIMIT LINED LINEN LINER LINES LINKS LIONS LISTS LITER LIVED LIVER LIVES LOADS LOANS LOBBY LOCAL LOCKS LODGE LOGIC LOGIN LOGOS LOOKS LOOPS LOOSE LORDS LOSER LOSES LOTTO LOTUS LOVED LOVER LOVES LOYAL LUCKY LUNAR LUNCH LUNGS LYING LYRIC MACRO MADAM MAGIC MAILS MAJOR MAKER MAKES MALES MALLS MAMBO MANGA MANGO MANIA MANOR MAPLE MARCH MARKS MARRY MARSH MASKS MASON MATCH MATES MATTE MAYBE MAYOR MEALS MEANS MEANT MEATS MEDAL MEDIA MEETS MENUS MERCY MERGE MERIT MERRY MESSY METAL METER METRO MICRO MIDST MIGHT MILES MILLS MINDS MINER MINES MINOR MINUS MISTY MIXED MIXER MIXES MODEL MODEM MODES MOIST MOMMY MONEY MONKS MONTH MOODY MOOSE MORAL MOTEL MOTIF MOTOR MOTTO MOUND MOUNT MOUSE MOUTH MOVED MOVER MOVES MOVIE MUDDY MULTI MUMMY MUSIC MYTHS NAILS NAIVE NAKED NAMED NAMES NANNY NASAL NASTY NAVAL NEEDS NEEDY NERVE NEVER NEWER NEWLY NICHE NIFTY NIGHT NINJA NINTH NOBLE NODES NOISE NOISY NORMS NORTH NOTCH NOTED NOTES NOVEL NURSE NYLON OASIS OBESE OCCUR OCEAN OFFER OFTEN OLDER OLIVE OMEGA ONION ONSET OPENS OPERA OPTED OPTIC ORBIT ORDER ORGAN OTHER OTTER OUGHT OUNCE OUTER OVENS OWING OWNED OWNER OXIDE OZONE PACED PACKS PAGES PAINS PAINT PAIRS PALMS PANDA PANEL PANIC PANTS PAPER PARKS PARTS PARTY PASTA PASTE PATCH PATHS PATIO PATTY PAUSE PAVED PEACE PEACH PEAKS PEARL PEDAL PEERS PENNY PESOS PESTS PETTY PHASE PHONE PHOTO PIANO PICKS PIECE PILES PILLS PILOT PINCH PINES PIPES PITCH PIVOT PIXEL PIZZA PLACE PLAID PLAIN PLANE PLANK PLANS PLANT PLATE PLAYS PLAZA PLOTS PLUGS PLUMP PLUSH POEMS POETS POINT POKER POLAR POLES POLLS PONDS POOLS POPPY PORCH PORTS POSED POSES POSTS POUCH POUND PRESS PRICE PRIDE PRIME PRINT PRIOR PRISM PRIZE PROBE PROMO PRONE PROOF PROPS PROSE PROUD PROVE PROXY PUFFY PULLS PULSE PUMPS PUNCH PUPIL PUPPY PURSE QUAKE QUART QUEEN QUERY QUEST QUEUE QUICK QUIET QUILT QUITE QUOTE RACER RACES RACKS RADAR RADIO RAILS RAINS RAINY RAISE RALLY RAMPS RANCH RANGE RANKS RANTS RAPID RATED RATES RATIO RAVEN RAZOR REACH REACT READS READY REALM REBEL RECAP REELS REFER REGAL REIGN RELAX RELAY REMIX RENEW RENTS REPAY REPLY RESET RESIN RESTS RETRO REUSE RHINO RIDER RIDES RIDGE RIFLE RIGHT RIGID RINGS RINSE RISEN RISES RISKS RISKY RIVAL RIVER ROACH ROADS ROAST ROBIN ROBOT ROCKS ROCKY RODEO ROGUE ROLES ROLLS ROOMS ROOTS ROPES ROSES ROTOR ROUGE ROUGH ROUND ROUTE ROVER ROYAL RUGBY RUINS RULED RULER RULES RUMOR RURAL RUSTY SACKS SADLY SAFER SAINT SALAD SALES SALON SALSA SALTS SAMBA SANDS SANDY SASSY SATIN SAUCE SAUNA SAVED SAVER SAVES SAVVY SCALE SCAMS SCANS SCARE SCARF SCARS SCARY SCENE SCENT SCOOP SCOPE SCORE SCOUT SCRAP SCREW SCRUB SCUBA SEALS SEATS SEDAN SEEDS SEEKS SEEMS SEIZE SELLS SENDS SENSE SERUM SERVE SETUP SEVEN SEWER SEXES SHACK SHADE SHADY SHAFT SHAKE SHALL SHAME SHAPE SHARE SHARK SHARP SHAVE SHEAR SHEDS SHEEP SHEER SHEET SHELF SHELL SHIFT SHINE SHINY SHIPS SHIRT SHOCK SHOES SHOOK SHOOT SHOPS SHORE SHORT SHOTS SHOUT SHOWN SHOWS SIDED SIDES SIEGE SIGHT SIGMA SIGNS SILKY SILLY SINCE SINGS SINKS SITES SIXTH SIXTY SIZED SIZES SKATE SKIES SKILL SKINS SKIRT SKULL SLACK SLANG SLASH SLATE SLAVE SLEEK SLEEP SLEPT SLICE SLICK SLIDE SLING SLIPS SLOPE SLOTS SMALL SMART SMASH SMELL SMILE SMOKE SMOKY SNACK SNAKE SNEAK SNOOP SNOWY SOAPS SOBER SOCKS SOFAS SOILS SOLAR SOLID SOLVE SONGS SONIC SORRY SORTS SOULS SOUND SOUPS SOUTH SPACE SPANK SPANS SPARE SPARK SPAWN SPEAK SPEAR SPECS SPEED SPELL SPEND SPENT SPICE SPICY SPIES SPIKE SPILL SPINE SPITE SPLIT SPOKE SPOON SPORT SPOTS SPRAY SPURS SQUAD SQUID STACK STAFF STAGE STAIN STAIR STAKE STALL STAMP STAND STARE STARK STARS START STATE STATS STAYS STEAK STEAL STEAM STEEL STEEP STEER STEMS STEPS STERN STICK STIFF STILL STING STOCK STOKE STOLE STONE STOOD STOOL STOPS STORE STORM STORY STOUT STOVE STRAP STRAW STRAY STRIP STUCK STUDS STUDY STUFF STUNT STYLE SUCKS SUEDE SUGAR SUITE SUITS SUNNY SUPER SURGE SUSHI SWAMP SWEAR SWEAT SWEEP SWEET SWELL SWEPT SWIFT SWING SWORD SWORN SYRUP TABLE TABOO TAILS TAKEN TAKES TALES TALKS TALLY TANGO TANKS TAPES TASKS TASTE TASTY TAXES TAXIS TEACH TEAMS TEARS TEASE TEDDY TEENS TEETH TELLS TEMPO TENDS TENSE TENTH TENTS TERMS TESTS TEXTS THANK THEFT THEIR THEME THERE THESE THETA THICK THIEF THIGH THING THINK THIRD THONG THOSE THREE THREW THROW THUMB TIDAL TIDES TIGER TIGHT TILES TIMED TIMER TIMES TIRED TIRES TITAN TITLE TOAST TODAY TOKEN TONER TONES TOOLS TOOTH TOPAZ TOPIC TORCH TORSO TOTAL TOUCH TOUGH TOURS TOWEL TOWNS TOXIC TRACE TRACK TRACT TRADE TRAIL TRAIN TRAIT TRANS TRAPS TRASH TRAYS TREAD TREAT TREES TREND TRIAL TRIBE TRICK TRIED TRIES TRIPS TROLL TROOP TROUT TRUCK TRULY TRUMP TRUNK TRUST TRUTH TUBES TULIP TUMMY TUMOR TUNED TUNER TUNES TURBO TURNS TUTOR TWEAK TWEED TWICE TWINS TWIST TYING TYPED TYPES ULTRA UNCLE UNDER UNION UNITE UNITS UNITY UNTIL UPPER UPSET URBAN URGED URGES URINE USAGE USERS USHER USING USUAL UTTER VAGUE VALET VALID VALUE VALVE VAPOR VASES VAULT VEGAN VEINS VENOM VENUE VERSE VESTS VIDEO VIEWS VILLA VINES VINYL VIPER VIRAL VIRUS VISAS VISIT VISOR VISTA VITAL VIVID VOCAL VODKA VOICE VOLTS VOTED VOTER VOTES WACKY WAFER WAGER WAGES WAGON WAIST WAITS WAIVE WALKS WALLS WALTZ WANTS WARDS WARNS WASTE WATCH WATER WATTS WAVES WEARS WEARY WEAVE WEDGE WEEDS WEEKS WEIGH WEIRD WELLS WHALE WHARF WHEAT WHEEL WHERE WHICH WHILE WHITE WHOLE WHOSE WIDER WIDOW WIDTH WILLS WINDS WINDY WINES WINGS WIRED WIRES WITCH WITTY WIVES WOMAN WOMEN WOODS WORDS WORKS WORLD WORMS WORRY WORSE WORST WORTH WOULD WOUND WOVEN WRAPS WRATH WRECK WRIST WRITE WRONG WROTE YACHT YARDS YEARS YEAST YIELD YOUNG YOURS YOUTH YUMMY ZEBRA ZONES";;
+    var DICT = {};
+    function dictAdd(w) { if (w) DICT[w] = true; }
+    W3.forEach(dictAdd);
+    GENERIC4.split(" ").forEach(dictAdd);
+    GENERIC5.split(" ").forEach(dictAdd);
+    PUZZLES.forEach(function (p) {
+      p.path.forEach(dictAdd);
+      p.extra.split(" ").forEach(dictAdd);
+    });
+    var SPEED_INDEXES = [10, 11, 12, 0, 2, 4, 6]; /* short ladders first */
+
+    /* ============ MEGA WRUNG pools ============
+       All four W legs are 4-letter ladders, so every rung splits a
+       clean 2+2 across the two shoe prints. The two descending legs —
+       the 2nd and 4th legs of the M — stay the easier ride Mark
+       wanted — going down is easier — with SHORT routes of two or
+       three steps from W_PUZZLES_DOWN. The two climbing legs (the 1st
+       and 3rd legs of the M) use the normal 4-letter routes in W_PUZZLES_4,
+       drawn from the 62 playable opposite pairs in
+       playable-ladders-2026-12-02.csv, keeping the ones whose routes
+       run through common words. Every pool entry is solver-verified
+       against the game's own word list with the stated path a shortest
+       route. These pools live outside PUZZLES so the daily rotation,
+       practice and Speed Run are exactly as before. */
+    var W_PUZZLES_DOWN = [
+      { start: "BOOK", target: "BOAT", theme: "From the page to the water", path: ["BOOK","BOOT","BOAT"],
+        extra: "BEAT BOLT BOOM COAT COOK FOOT GOAT HOOK LOOK ROOT TOOK" },
+      { start: "COOK", target: "COAL", theme: "Firing up the grill", path: ["COOK","COOL","COAL"],
+        extra: "BOOK COAT COIL CORK FOAL FOOL GOAL HOOK LOOK POOL TOOK TOOL WOOL" },
+      { start: "LEFT", target: "LOST", theme: "A wrong turn", path: ["LEFT","LOFT","LOST"],
+        extra: "COST HOST LAST LIFT LIST LOSE LOSS LUST MOST POST SOFT" },
+      { start: "LOVE", target: "LIKE", theme: "Down to just friends", path: ["LOVE","LIVE","LIKE"],
+        extra: "BIKE COVE DIVE DOVE FIVE GIVE LAKE LICE LIFE LIME LINE LONE LOSE MOVE" },
+      { start: "DARK", target: "PALE", theme: "Night, fading", path: ["DARK","DARE","PARE","PALE"],
+        extra: "BARE BARK CARE DALE DAME DATE FARE GALE HALE LARK MALE MARE MARK PAGE PARK SALE TALE WARE" },
+      { start: "HALF", target: "FULL", theme: "The glass fills up", path: ["HALF","HALL","FALL","FULL"],
+        extra: "BALL BULL CALL FELL FILL FUEL HAIL HALE HELL HILL HULL MALL PULL TALL WALL" },
+      { start: "THIS", target: "THAT", theme: "This, not that", path: ["THIS","THIN","THAN","THAT"],
+        extra: "CHAT THEN THUS TWIN WHAT" },
+      { start: "EAST", target: "WEST", theme: "Coast to coast", path: ["EAST","FAST","FEST","WEST"],
+        extra: "BEST CAST EASE EASY FEAT FEET FELT FIST JEST LAST NEST PAST PEST REST TEST WENT" },
+      { start: "MILK", target: "WINE", theme: "Dairy to vineyard", path: ["MILK","MILE","MINE","WINE"],
+        extra: "DINE FILE FINE LINE MILD MILL MIND MINT MIRE NINE PINE SILK TILE WANE WIND WING WIRE WISE" },
+      { start: "FARM", target: "BARN", theme: "Down on the farm", path: ["FARM","FARE","BARE","BARN"],
+        extra: "BABE BAKE BALE BANE BARK BASE BORN BURN CARE DARE DARN EARN FAKE FAME FATE FIRE FIRM FORM HARM MARE RARE WARM YARN" }
+    ];
+    var W_PUZZLES_4 = [
+      { start: "SOME", target: "NONE", theme: "Now you see it, now you don't", path: ["SOME","COME","CONE","NONE"],
+        extra: "SAME HOME DOME ROME TOME BONE TONE ZONE NOSE NOTE CAME GAME DAME" },
+      { start: "FAIR", target: "FOUL", theme: "Good call, bad call", path: ["FAIR","FAIL","FOIL","FOUL"],
+        extra: "HAIR PAIR FALL FILL FOOL FOWL BOWL HOWL" },
+      { start: "NICE", target: "RUDE", theme: "Manners, lost", path: ["NICE","RICE","RIDE","RUDE"],
+        extra: "DICE MICE VICE RACE SIDE WIDE RULE RUSE" },
+      { start: "LUST", target: "LOVE", theme: "It got serious", path: ["LUST","LOST","LOSE","LOVE"],
+        extra: "LAST LIST COST POSE ROSE LIVE COVE MOVE DOVE" },
+      { start: "HEAD", target: "FEET", theme: "Top to toe", path: ["HEAD","HEAT","FEAT","FEET"],
+        extra: "BEAD DEAD LEAD READ BEAT FEEL FEED" },
+      { start: "HEAT", target: "COLD", theme: "The weather turned", path: ["HEAT","HEAD","HELD","HOLD","COLD"],
+        extra: "BEAT SEAT DEAD GOLD FOLD TOLD" },
+      { start: "MORE", target: "LESS", theme: "Less is more", path: ["MORE","LORE","LOSE","LOSS","LESS"],
+        extra: "CORE GORE SORE POSE MESS BASS MASS" },
+      { start: "FIND", target: "LOSE", theme: "Easy come, easy go", path: ["FIND","FINE","LINE","LONE","LOSE"],
+        extra: "BIND KIND MIND WIND DINE MINE PINE WINE LANE BONE CONE POSE" },
+      { start: "GOLD", target: "LEAD", theme: "Alchemy, backwards", path: ["GOLD","HOLD","HELD","HEAD","LEAD"],
+        extra: "BOLD COLD FOLD BEAD DEAD LOAD LOAN" },
+      { start: "PARK", target: "MALL", theme: "A day out", path: ["PARK","MARK","MARE","MALE","MALL"],
+        extra: "BARK DARK LARK CARE DARE BALE GALE TALE BALL CALL FALL WALL" },
+      { start: "HAIR", target: "BALD", theme: "The barber went too far", path: ["HAIR","HAIL","BAIL","BALL","BALD"],
+        extra: "FAIR PAIR FAIL MAIL BALE BALM CALM" },
+      { start: "GIVE", target: "TAKE", theme: "Give and take", path: ["GIVE","FIVE","FAVE","FAKE","TAKE"],
+        extra: "DIVE LIVE FIRE FAME GAME BAKE CAKE LAKE MAKE TALE" },
+      { start: "KIND", target: "MEAN", theme: "Sweet to sour", path: ["KIND","BIND","BEND","BEAD","MEAD","MEAN"],
+        extra: "FIND MIND WIND SEND DEAD HEAD LEAD MEAL BEAN DEAN LEAN" },
+      { start: "DAWN", target: "DUSK", theme: "The whole day", path: ["DAWN","DARN","DARK","DIRK","DISK","DUSK"],
+        extra: "FAWN LAWN PAWN BARN BARK LARK MARK RISK DUST DUCK" },
+      { start: "WORK", target: "REST", theme: "Clocking off", path: ["WORK","PORK","PORT","POST","PEST","REST"],
+        extra: "CORK FORK FORT SORT COST LOST BEST NEST WEST" },
+      { start: "HAND", target: "FOOT", theme: "From hand to foot", path: ["HAND","BAND","BOND","FOND","FOOD","FOOT"],
+        extra: "LAND SAND FOND FOOD FOOL BOOT ROOT" },
+      { start: "WIND", target: "CALM", theme: "The storm passes", path: ["WIND","BIND","BAND","BALD","BALM","CALM"],
+        extra: "KIND MIND LAND SAND BALE PALM" },
+      { start: "COIN", target: "BILL", theme: "Making change", path: ["COIN","COIL","BOIL","BAIL","BALL","BILL"],
+        extra: "CORN BORN BALE FILL MILL WILL" },
+      { start: "FAST", target: "SLOW", theme: "Easy does it", path: ["FAST","FEST","FEAT","FLAT","FLAW","FLOW","SLOW"],
+        extra: "CAST LAST BEAT BLOW GLOW SNOW" },
+      { start: "HARD", target: "SOFT", theme: "A soft landing", path: ["HARD","HART","PART","PORT","SORT","SOFT"],
+        extra: "CARD FORD FORT LOFT" }
+    ];
+    W_PUZZLES_DOWN.forEach(function (p) { p.path.forEach(dictAdd); p.extra.split(" ").forEach(dictAdd); });
+    W_PUZZLES_4.forEach(function (p) { p.path.forEach(dictAdd); p.extra.split(" ").forEach(dictAdd); });
+
+    /* ============ Helpers ============ */
+    function $(id) { return document.getElementById(id); }
+    function fmt(sec) {
+      sec = Math.max(0, Math.round(sec));
+      var m = Math.floor(sec / 60), s = sec % 60;
+      return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+    /* Score out of 1,000: start at 1,000, lose 1 point per second on the
+       clock and 100 points for every step past the shortest route. */
+    function computeScore(secs, steps, optimal) {
+      return Math.max(0, 1000 - secs - 100 * Math.max(0, steps - optimal));
+    }
+    function diffCount(a, b) {
+      var n = 0;
+      for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) n++;
+      return n;
+    }
+    function findPath(from, to) {
+      if (from === to) return [from];
+      if (from.length !== to.length) return null;
+      var prev = {}, seen = {}, q = [from];
+      seen[from] = true;
+      while (q.length) {
+        var cur = q.shift();
+        for (var i = 0; i < cur.length; i++) {
+          for (var c = 65; c <= 90; c++) {
+            var ch = String.fromCharCode(c);
+            if (ch === cur[i]) continue;
+            var nxt = cur.slice(0, i) + ch + cur.slice(i + 1);
+            if (!DICT[nxt] || seen[nxt]) continue;
+            seen[nxt] = true; prev[nxt] = cur;
+            if (nxt === to) {
+              var path = [to], x = to;
+              while (prev[x]) { x = prev[x]; path.unshift(x); }
+              return path;
+            }
+            q.push(nxt);
+          }
+        }
+      }
+      return null;
+    }
+    function dateKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+    function dailyIndexFor(d) {
+      var days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      return ((days % PUZZLES.length) + PUZZLES.length) % PUZZLES.length;
+    }
+    function puzzleForDate(d) { return PUZZLES[dailyIndexFor(d)]; }
+
+    /* ============ State (this visit only) ============ */
+    var mode = "daily";               /* daily | speed | practice */
+    var puzzle = null;
+    var rungs = [];
+    var input = "";
+    var finished = false;
+    var gaveUp = false;
+    var hintsUsed = 0;
+    var elapsed = 0, timerInt = null, timerStartedAt = null;
+    var dailyOffset = 0;              /* 0 = today, -1 = yesterday */
+    var records = {};                 /* dateKey -> {seconds, steps} */
+    var bestSeconds = null;
+    var solvedCount = 0;
+    var speed = { running: false, timeLeft: 75, int: null, score: 0, steps: 0, queue: [], qi: 0, best: 0 };
+    var practiceSeed = 3;
+    /* MEGA WRUNG: the logo's W spins 180° into an M at the start of a
+       run, and the four mini-ladders trace the M from the bottom
+       left — up a 4-letter ladder, down a short-route 4-letter, up a
+       4-letter, down a short-route 4-letter — finishing at the
+       bottom right, back on the ground. climbDown is true while a
+       descending leg is on the board (legs 2 and 4; W mode only). */
+    var climbDown = false;
+    var wclimb = { stage: 0, scores: [], legs: [], active: false };
+    var wRunCount = 0;
+    var wBest = null;
+
+    /* ============ Timer ============ */
+    function startElapsedTimer() {
+      stopElapsedTimer();
+      timerStartedAt = Date.now() - elapsed * 1000;
+      timerInt = setInterval(function () {
+        elapsed = (Date.now() - timerStartedAt) / 1000;
+        $("timerValue").textContent = fmt(elapsed);
+      }, 250);
+      $("timerValue").textContent = fmt(elapsed);
+    }
+    function stopElapsedTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+
+    /* ============ Rendering ============ */
+    function renderGoal() {
+      $("startWord").textContent = puzzle.start;
+      $("targetWord").textContent = puzzle.target;
+      $("themeLine").innerHTML = "<strong>" + puzzle.theme + "</strong> · shortest route: " +
+        (findPath(puzzle.start, puzzle.target).length - 1) + (climbDown ? " steps down" : " steps up");
+    }
+    /* The goal strip and captions follow the direction of travel: on a
+       descending W leg the start sits on the top rung and the target
+       waits at the bottom; everywhere else it's the usual climb up. */
+    function syncGoalChrome() {
+      if (climbDown) {
+        $("gStartLabel").textContent = "Top rung · Start";
+        $("gTargetLabel").textContent = "Bottom rung · Target";
+        $("goalArrowSym").textContent = "↓";
+        $("goalArrowWord").textContent = "Descend";
+        $("nextCaption").textContent = "▼ Your next step down — the rung below your last word";
+      } else {
+        $("gStartLabel").textContent = "Bottom rung · Start";
+        $("gTargetLabel").textContent = "Top rung · Target";
+        $("goalArrowSym").textContent = "↑";
+        $("goalArrowWord").textContent = "Climb";
+        $("nextCaption").textContent = "▲ Your next step up — the rung above your last word";
+      }
+    }
+    /* Every rung is a pair of shoe prints — one left foot, one right
+       foot — and each print carries its share of the word's letters
+       standing on the sole: the word splits across the two prints as
+       evenly as it can (3 letters go 2+1, 4 go 2+2, 5 go 3+2). A print
+       is ONE solid shoe-sole silhouette: a rounded toe at the
+       top, modestly wider than the heel, long sides with one gentle
+       waist, then flowing unbroken into the smaller rounded heel —
+       no separate heel block, no gap,
+       and a clean blank face with no tread lines, so the letters read
+       with nothing behind them. Toe points up the ladder. CSS mirrors
+       the right print of each pair (and swaps feet rung by
+       rung) so the ladder reads as one climber's footprints, left,
+       right, left. */
+    /* The sole artwork is the EXACT outline from the Version B
+       design proof Mark approved Dec 7 (wrung-design-proofs, its
+       SOLE path, viewBox 0 0 64 116) — recovered verbatim, not
+       redrawn: a long print, far longer than it is wide, a rounded
+       toe only modestly wider than the heel (46 units against 40),
+       sides running long and nearly straight with one gentle waist,
+       then a smaller rounded heel. One identical shape for every
+       print, whatever letters it carries, drawn at its native
+       proportions with no stretching — the tile box matches the
+       viewBox's 64:116 ratio, so the path fills its tile edge to
+       edge and the two prints of a rung land practically touching.
+       The Dec 8 redraws that replaced it (a separate wider sole per
+       letter count, prints nearly as wide as tall, bulbous toe AND
+       heel pinched at the waist) are what read as a slice of bread;
+       this restores the look Mark signed off on. */
+    var FOOT_SVG = '<svg class="foot-svg" viewBox="0 0 64 116" aria-hidden="true" focusable="false"><path class="foot-shape" d="M33 3 C47 3 55 16 54 34 C53 46 49 55 48 66 C47 77 51 85 51 95 C51 107 42 113 31 113 C20 113 11 106 11 94 C11 84 15 76 14 65 C13 54 9 46 9 33 C9 16 19 3 33 3 Z"/></svg>';
+    var FOOT_SVGS = [FOOT_SVG, FOOT_SVG, FOOT_SVG];
+    /* One shoe print holding 1–3 letters. letters: array of strings, or
+       of {ch, changed} for board rungs so the changed letter shows. */
+    function printTile(letters, cls) {
+      var t = document.createElement("div");
+      t.className = "tile p" + letters.length + (cls ? " " + cls : "");
+      var spans = letters.map(function (L) {
+        var ch = typeof L === "string" ? L : L.ch;
+        var chg = typeof L === "string" ? false : L.changed;
+        return '<span class="t-letter' + (chg ? " changed" : "") + '">' + ch + "</span>";
+      }).join("");
+      t.innerHTML = FOOT_SVGS[letters.length - 1] +
+        '<span class="t-letters">' + spans + "</span>";
+      return t;
+    }
+    /* split a word across the two prints of a rung, as evenly as possible */
+    function splitWord(word) {
+      var left = Math.ceil(word.length / 2);
+      return [word.slice(0, left), word.slice(left)];
+    }
+    function tileRow(word, prevWord, cls, flip) {
+      var row = document.createElement("div");
+      row.className = "rung" + (cls ? " " + cls : "") + (flip ? " flip" : "");
+      var parts = splitWord(word);
+      var base = 0;
+      parts.forEach(function (part) {
+        var letters = [], anyChanged = false;
+        for (var j = 0; j < part.length; j++) {
+          var idx = base + j;
+          var chg = !!(prevWord && prevWord[idx] !== word[idx]);
+          if (chg) anyChanged = true;
+          letters.push({ ch: part[j], changed: chg });
+        }
+        base += part.length;
+        row.appendChild(printTile(letters, anyChanged ? "changed" : ""));
+      });
+      return row;
+    }
+    function emptyRungRow(cls, mark, flip) {
+      /* Placeholder letters (a blank where no dot is wanted) keep every
+         print of the rung at its proper width: an empty string would
+         split into zero-letter prints, which have no width and so never
+         render — the rung would show as a bare wooden bar and the ladder
+         would look a move shorter than it really is. */
+      var word = "";
+      for (var i = 0; i < puzzle.target.length; i++) word += (mark || " ");
+      return tileRow(word, null, cls, flip);
+    }
+    /* START HERE / FINISH HERE side labels: each one rides on the rung
+       row it names (the start row, the target row), so it stays level
+       with that rung however tall the ladder gets — and on MEGA WRUNG's
+       descending legs, where the start row is at the top and the target
+       row at the bottom, the labels swap ends along with the rows. */
+    function sideLabel(text, kind) {
+      var s = document.createElement("span");
+      s.className = "side-label " + kind;
+      s.setAttribute("aria-hidden", "true");
+      s.innerHTML = text + ' <span class="arr">→</span>';
+      return s;
+    }
+    function renderBoard() {
+      var b = $("board");
+      b.innerHTML = "";
+      b.setAttribute("aria-label", climbDown
+        ? "Your ladder: start word on the top rung, target word on the bottom rung. Each new word takes you one rung lower."
+        : "Your ladder: start word on the bottom rung, target word on the top rung. Each new word takes you one rung higher.");
+      var inner = document.createElement("div");
+      inner.className = "ladder-inner";
+      b.appendChild(inner);
+      if (climbDown) { renderBoardDown(inner); return; }
+      /* The board is drawn top rung first: target at the top, start on the
+         ground at the bottom, and the words you have played stacked between
+         them in climbing order (latest word highest). */
+      if (finished) {
+        for (var fi = rungs.length - 1; fi >= 0; fi--) {
+          var fcls = fi === rungs.length - 1 ? "is-target" : (fi === 0 ? "is-start" : "");
+          if (gaveUp && fi !== 0 && fi !== rungs.length - 1) fcls = "revealed";
+          var frow = tileRow(rungs[fi], fi > 0 ? rungs[fi - 1] : null, fcls, fi % 2 === 1);
+          if (fi === rungs.length - 1) frow.appendChild(sideLabel("FINISH HERE", "finish"));
+          if (fi === 0) frow.appendChild(sideLabel("START HERE", "start"));
+          inner.appendChild(frow);
+        }
+      } else {
+        var pathLeft = findPath(lastRung(), puzzle.target);
+        var slots = pathLeft ? Math.max(0, pathLeft.length - 2) : 1;
+        /* target ghost rung, pinned to the top of the ladder */
+        var ghostRow = tileRow(puzzle.target, null, "ghost", (rungs.length + slots) % 2 === 1);
+        ghostRow.appendChild(sideLabel("FINISH HERE", "finish"));
+        inner.appendChild(ghostRow);
+        /* dashed rungs still to climb on a shortest route from your last
+           word — the lowest one is where your next word will land */
+        for (var si = 0; si < slots; si++) {
+          var isNext = si === slots - 1;
+          inner.appendChild(emptyRungRow(isNext ? "next" : "empty", isNext ? "·" : "", (rungs.length + slots - 1 - si) % 2 === 1));
+          if (isNext) {
+            var nl = document.createElement("div");
+            nl.className = "rung-label next-label";
+            nl.textContent = "▲ Your next rung goes here";
+            inner.appendChild(nl);
+          }
+        }
+        if (slots === 0 && pathLeft) {
+          var nl0 = document.createElement("div");
+          nl0.className = "rung-label next-label";
+          nl0.textContent = "▲ One step up reaches the top";
+          inner.appendChild(nl0);
+        }
+        /* your words, highest (latest) first, down to the start at the bottom */
+        for (var ri = rungs.length - 1; ri >= 0; ri--) {
+          var prow = tileRow(rungs[ri], ri > 0 ? rungs[ri - 1] : null, ri === 0 ? "is-start" : "", ri % 2 === 1);
+          if (ri === 0) prow.appendChild(sideLabel("START HERE", "start"));
+          inner.appendChild(prow);
+        }
+      }
+
+      var ground = document.createElement("div");
+      ground.className = "ground"; ground.setAttribute("aria-hidden", "true");
+      inner.appendChild(ground);
+      $("stepsValue").textContent = String(Math.max(0, rungs.length - 1));
+    }
+    /* MEGA WRUNG's descending legs: the same ladder flipped — start word on
+       the TOP rung, target waiting at the BOTTOM, and your words stack
+       downward in the order you played them (latest word lowest). */
+    function renderBoardDown(b) {
+      if (finished) {
+        for (var fi = 0; fi < rungs.length; fi++) {
+          var fcls = fi === rungs.length - 1 ? "is-target" : (fi === 0 ? "is-start" : "");
+          if (gaveUp && fi !== 0 && fi !== rungs.length - 1) fcls = "revealed";
+          var frow = tileRow(rungs[fi], fi > 0 ? rungs[fi - 1] : null, fcls, fi % 2 === 1);
+          if (fi === 0) frow.appendChild(sideLabel("START HERE", "start"));
+          if (fi === rungs.length - 1) frow.appendChild(sideLabel("FINISH HERE", "finish"));
+          b.appendChild(frow);
+        }
+      } else {
+        for (var ri = 0; ri < rungs.length; ri++) {
+          var prow = tileRow(rungs[ri], ri > 0 ? rungs[ri - 1] : null, ri === 0 ? "is-start" : "", ri % 2 === 1);
+          if (ri === 0) prow.appendChild(sideLabel("START HERE", "start"));
+          b.appendChild(prow);
+        }
+        var pathLeft = findPath(lastRung(), puzzle.target);
+        var slots = pathLeft ? Math.max(0, pathLeft.length - 2) : 1;
+        if (slots === 0 && pathLeft) {
+          var nl0 = document.createElement("div");
+          nl0.className = "rung-label next-label";
+          nl0.textContent = "▼ One step down reaches the bottom";
+          b.appendChild(nl0);
+        }
+        /* dashed rungs still to descend — the first one is where your
+           next word will land */
+        for (var si = 0; si < slots; si++) {
+          var isNext = si === 0;
+          if (isNext) {
+            var nl = document.createElement("div");
+            nl.className = "rung-label next-label";
+            nl.textContent = "▼ Your next rung goes here";
+            b.appendChild(nl);
+          }
+          b.appendChild(emptyRungRow(isNext ? "next" : "empty", isNext ? "·" : "", (rungs.length + si) % 2 === 1));
+        }
+        /* target ghost rung, pinned to the bottom of the ladder */
+        var ghostRow = tileRow(puzzle.target, null, "ghost", (rungs.length + slots) % 2 === 1);
+        ghostRow.appendChild(sideLabel("FINISH HERE", "finish"));
+        b.appendChild(ghostRow);
+      }
+
+      var ground = document.createElement("div");
+      ground.className = "ground"; ground.setAttribute("aria-hidden", "true");
+      b.appendChild(ground);
+      $("stepsValue").textContent = String(Math.max(0, rungs.length - 1));
+    }
+    function renderInput() {
+      var box = $("inputTiles");
+      box.innerHTML = "";
+      /* the word being typed splits across the same two prints the rung
+         will have: letters fill the left print first, then the right */
+      var parts = splitWord(puzzle.start);
+      var base = 0;
+      parts.forEach(function (part) {
+        var letters = [], filled = false, caret = false;
+        for (var j = 0; j < part.length; j++) {
+          var idx = base + j;
+          var ch = input[idx] || "";
+          if (ch) filled = true;
+          if (idx === input.length && !finished) caret = true;
+          letters.push(ch);
+        }
+        base += part.length;
+        box.appendChild(printTile(letters,
+          (filled ? "filled" : "") + (caret ? " caret" : "")));
+      });
+    }
+    function setMessage(txt, cls) {
+      var m = $("message");
+      m.textContent = txt;
+      m.className = "message" + (cls ? " " + cls : "");
+    }
+    function updateBestStat() {
+      if (mode === "wclimb") {
+        $("bestLabel").textContent = "Best MEGA total";
+        $("bestValue").textContent = wBest === null ? "—" : wBest + " / 4,000";
+      } else if (mode === "speed") {
+        $("bestLabel").textContent = "Best run";
+        $("bestValue").textContent = speed.best ? speed.best + " ladders" : "—";
+      } else {
+        $("bestLabel").textContent = "Best time";
+        $("bestValue").textContent = bestSeconds === null ? "—" : fmt(bestSeconds);
+      }
+    }
+    function updateSessionLine() {
+      $("sessionLine").textContent = "🔥 Solved this visit: " + solvedCount;
+    }
+
+    /* ============ Loading puzzles ============ */
+    function loadPuzzle(p, keepTimer) {
+      stopListening();
+      puzzle = p;
+      rungs = [p.start];
+      input = ""; finished = false; gaveUp = false; hintsUsed = 0;
+      /* rail spacing follows the word length so the side rails always
+         sit flush against the first and last tiles */
+      var lenCls = "len-" + p.start.length;
+      $("board").className = "board " + lenCls;
+      $("inputTiles").className = "input-tiles " + lenCls;
+      resetQuitButton();
+      if (!keepTimer) { elapsed = 0; }
+      syncGoalChrome();
+      renderGoal(); renderBoard(); renderInput(); updateBestStat();
+      $("winPanel").classList.add("hidden");
+      $("quitPanel").classList.add("hidden");
+      if (mode !== "speed") $("speedPanel").classList.add("hidden");
+      if (mode === "speed" && speed.running) {
+        setMessage("Climb! " + p.start + " ↑ " + p.target + " — bottom rung to top rung.", "");
+      } else if (mode === "speed") {
+        setMessage("Press Start Speed Run when you're ready.", "");
+      } else if (climbDown) {
+        setMessage("Type your first step down — change one letter of " + p.start + " to drop to the next rung below it.", "");
+      } else {
+        setMessage("Type your first step up — change one letter of " + p.start + " to climb to the next rung above it.", "");
+      }
+      if (mode !== "speed" || speed.running) startElapsedTimer(); else { stopElapsedTimer(); $("timerValue").textContent = fmt(speed.timeLeft); }
+    }
+    function loadDaily() {
+      var d = new Date(); d.setDate(d.getDate() + dailyOffset);
+      var nice = d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      $("dateLine").textContent = (dailyOffset === 0 ? "Today's ladder · " : "Yesterday's ladder · ") + nice;
+      $("timerLabel").textContent = "Your time";
+      $("timerStat").classList.remove("urgent");
+      loadPuzzle(puzzleForDate(d), false);
+    }
+    function loadPractice() {
+      practiceSeed = (practiceSeed * 7 + 5) % PUZZLES.length;
+      $("dateLine").textContent = "Practice · no pressure, just reps";
+      $("timerLabel").textContent = "Your time";
+      $("timerStat").classList.remove("urgent");
+      loadPuzzle(PUZZLES[practiceSeed], false);
+    }
+
+    /* ============ Gameplay ============ */
+    function lastRung() { return rungs[rungs.length - 1]; }
+    function pressKey(k) {
+      if (finished) return;
+      if (mode === "speed" && !speed.running) return;
+      if (k === "ENTER") { submitWord(); return; }
+      if (k === "BACK") { input = input.slice(0, -1); renderInput(); return; }
+      if (/^[A-Z]$/.test(k) && input.length < puzzle.start.length) {
+        input += k; renderInput();
+        if (input.length === puzzle.start.length) { /* wait for Enter, feels Wordle-like */ }
+      }
+    }
+    function submitWord() {
+      var word = input;
+      if (word.length !== puzzle.start.length) {
+        setMessage("Fill all " + puzzle.start.length + " letters first.", "error"); shake(); return;
+      }
+      var prev = lastRung();
+      if (word === prev) { setMessage("That's the same word — change one letter.", "error"); shake(); return; }
+      if (rungs.indexOf(word) !== -1) { setMessage("You already used " + word + " on this ladder.", "error"); shake(); return; }
+      /* The one-letter rule is always judged against the immediately
+         previous rung — the last word played (lastRung()), never the
+         start word. The rejection says so and shows its work: which
+         rung it compared against and exactly which letters differ, so
+         the count can never look like a miscount. (Mark hit this on
+         EAST → WEST: from FAST, BEST really does change two letters —
+         F→B and A→E — but the old message just said "two letters" and
+         looked wrong.) */
+      var d = diffCount(prev, word);
+      if (d !== 1) {
+        var diffs = [];
+        for (var di = 0; di < prev.length; di++) if (prev[di] !== word[di]) diffs.push(prev[di] + "→" + word[di]);
+        var msg = d === 0 ? "No letter changed." : "That changes " + d + " letters from " + prev + " (" + diffs.join(", ") + ") — only one can change.";
+        /* Naming the differing letters still wasn't enough on its own:
+           Mark played COIN → COIL → BOIL on the W's COIN → BILL ladder
+           and jumped straight for BILL — a real two-letter jump (O→I,
+           I→L), but the flat rejection read like another miscount and
+           left him stuck with no way forward. So when the word he
+           tried is reachable from here, the rejection also names the
+           next rung on a shortest route to it (BAIL, in his case):
+           it proves the count and shows the way on in one breath. */
+        if (d > 1) {
+          var hop = findPath(prev, word);
+          if (hop && hop.length > 2) msg += " Next rung on the way to " + word + ": " + hop[1] + ".";
+        }
+        setMessage(msg, "error"); shake(); return;
+      }
+      if (!DICT[word]) {
+        setMessage(word + " isn't in this game's word list — try a more common word.", "error"); shake();
+        /* A word the game doesn't know can't be fixed by editing one
+           letter, so don't make the player backspace all four: the
+           rung clears itself a beat after the rejection lands. The
+           guard means it only fires while the tiles still hold exactly
+           the rejected word — if the player has already started
+           changing it, or a hint / restart / new ladder has filled the
+           rung since, their input wins and nothing is erased. */
+        setTimeout(function () {
+          if (!finished && input === word) { input = ""; renderInput(); }
+        }, 1200);
+        return;
+      }
+      rungs.push(word);
+      input = "";
+      renderBoard(); renderInput();
+      if (word === puzzle.target) { onWin(); return; }
+      var left = findPath(word, puzzle.target);
+      if (left) setMessage("Nice — one step " + (climbDown ? "down" : "up") + "! " +
+        (left.length - 1 === 1
+          ? "You're one rung away from the " + (climbDown ? "bottom." : "top.")
+          : (left.length - 1) + " rungs to go to the " + (climbDown ? "bottom." : "top.")), "good");
+      else setMessage("Valid word! This route may wander though — Hint can point you back " + (climbDown ? "down." : "up."), "");
+    }
+    function shake() {
+      var z = $("inputTiles");
+      z.classList.remove("shake"); void z.offsetWidth; z.classList.add("shake");
+    }
+    function useHint() {
+      if (finished) return;
+      if (mode === "speed" && !speed.running) return;
+      var path = findPath(lastRung(), puzzle.target);
+      if (!path || path.length < 2) { setMessage("You're already at the target!", ""); return; }
+      hintsUsed++;
+      var nxt = path[1];
+      var diffIdx = 0;
+      for (var i = 0; i < nxt.length; i++) if (nxt[i] !== lastRung()[i]) diffIdx = i;
+      setMessage("Hint: try " + nxt + " — change letter " + (diffIdx + 1) + " to " + nxt[diffIdx] + ".", "good");
+      input = nxt; renderInput();
+    }
+
+    /* ============ Giving up: stop the clock, no win, show the answer ============ */
+    var quitArmed = false, quitArmTimer = null;
+    function resetQuitButton() {
+      quitArmed = false;
+      if (quitArmTimer) { clearTimeout(quitArmTimer); quitArmTimer = null; }
+      var b = $("quitBtn");
+      if (b) { b.textContent = "Give up"; b.classList.remove("armed"); }
+    }
+    function onQuitClick() {
+      if (finished) return;
+      if (mode === "speed" && !speed.running) {
+        setMessage("Nothing to give up yet — start the run first.", "");
+        return;
+      }
+      if (!quitArmed) {
+        /* first tap only arms it, so a stray tap never ends a ladder */
+        quitArmed = true;
+        var b = $("quitBtn");
+        b.textContent = "Give up? Tap again";
+        b.classList.add("armed");
+        setMessage("Tap Give up once more to stop the clock and see the full ladder — this won't count as solved.", "");
+        quitArmTimer = setTimeout(resetQuitButton, 3500);
+        return;
+      }
+      resetQuitButton();
+      giveUp();
+    }
+    function giveUp() {
+      gaveUp = true;
+      finished = true;
+      var stepsTried = Math.max(0, rungs.length - 1);
+      var solution = (puzzle.path && puzzle.path.length > 1) ? puzzle.path.slice()
+        : (findPath(puzzle.start, puzzle.target) || [puzzle.start, puzzle.target]);
+      var optimal = solution.length - 1;
+      var secs = 0, timeLabel;
+      if (mode === "speed") {
+        clearInterval(speed.int);
+        speed.running = false;
+        stopElapsedTimer();
+        $("timerStat").classList.remove("urgent");
+        timeLabel = fmt(Math.ceil(speed.timeLeft));
+        $("timerValue").textContent = timeLabel;
+        $("startSpeedBtn").classList.remove("hidden");
+      } else {
+        if (timerStartedAt) elapsed = (Date.now() - timerStartedAt) / 1000;
+        stopElapsedTimer();
+        secs = Math.round(elapsed);
+        timeLabel = fmt(secs);
+        $("timerValue").textContent = timeLabel;
+      }
+      /* the answer goes on the board: full ladder, start to target */
+      rungs = solution.slice();
+      input = "";
+      renderBoard(); renderInput();
+      setMessage("You gave up — the full ladder is on the board, answer rungs in amber.", "");
+      var html = "";
+      html += "<h2>Gave up? Here's how it was done</h2>";
+      if (mode === "speed") {
+        html += "<p>The run is over and the clock is stopped. You'd climbed <strong>" + speed.score +
+          (speed.score === 1 ? " ladder" : " ladders") + "</strong> — this one doesn't add to the score.</p>";
+      } else if (mode === "wclimb") {
+        wclimb.active = false;
+        var bankedQ = wclimb.scores.reduce(function (a, b) { return a + b; }, 0);
+        html += "<p>The clock stopped at <strong>" + fmt(secs) + "</strong>. Giving up on ladder " +
+          (wclimb.stage + 1) + " of 4 ends the whole MEGA WRUNG run here — <strong>no MEGA WRUNG total</strong>, the same rule as a single ladder: quitting earns no score." +
+          (wclimb.scores.length
+            ? " The <strong>" + bankedQ + " points</strong> banked from the " +
+              (wclimb.scores.length === 1 ? "ladder" : "ladders") + " you'd finished go with it."
+            : "") + " Learn the route and take MEGA WRUNG again.</p>";
+      } else if (mode === "daily") {
+        html += "<p>The clock stopped at <strong>" + fmt(secs) + "</strong> and this ladder is marked <strong>not solved</strong> — no time recorded, and it doesn't count toward your solved total. Learn the route; tomorrow's ladder is a fresh one.</p>";
+      } else {
+        html += "<p>The clock stopped at <strong>" + fmt(secs) + "</strong>. Practice keeps no score, so nothing is lost — just learn the route.</p>";
+      }
+      html += "<p><strong>The full ladder</strong> (" + (climbDown ? "top rung ↓ bottom rung" : "bottom rung ↑ top rung") + "):</p>";
+      html += '<div class="share-box">' + solution.join(climbDown ? " ↓ " : " ↑ ") + "</div>";
+      html += '<div class="result-grid">' +
+        statBox(mode === "speed" ? "Time left" : "Time at quit", timeLabel, false) +
+        statBox("Your steps", String(stepsTried), false) +
+        statBox("Shortest route", optimal + " steps", false) +
+        statBox("Result", "Not solved", false) +
+        "</div>";
+      if (mode === "speed") {
+        html += '<div class="actions">' +
+          '<button class="btn amber" id="quitAgainBtn" type="button">▶ Run it again</button>' +
+          '<button class="btn" id="quitDailyBtn" type="button">Back to the daily ladder</button></div>';
+      } else if (mode === "wclimb") {
+        html += '<div class="actions">' +
+          '<button class="btn primary" id="quitWAgainBtn" type="button">↺ Take MEGA WRUNG again</button>' +
+          '<button class="btn" id="quitWDailyBtn" type="button">Back to the daily ladder</button></div>';
+      } else {
+        html += '<div class="actions">' +
+          '<button class="btn primary" id="quitReplayBtn" type="button">↺ Replay this ladder</button>' +
+          (mode === "daily" && dailyOffset === 0 ? '<button class="btn" id="quitYesterdayBtn" type="button">Play yesterday\'s ladder</button>' : "") +
+          (mode === "daily" && dailyOffset === -1 ? '<button class="btn" id="quitTodayBtn" type="button">Back to today\'s ladder</button>' : "") +
+          (mode === "practice" ? '<button class="btn amber" id="quitNextBtn" type="button">🎲 Another practice ladder</button>' : "") +
+          "</div>";
+      }
+      var panel = $("quitPanel");
+      panel.innerHTML = html;
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      var qr = $("quitReplayBtn"); if (qr) qr.addEventListener("click", function () { restartLadder(); });
+      var qy = $("quitYesterdayBtn"); if (qy) qy.addEventListener("click", function () { goYesterday(); });
+      var qt = $("quitTodayBtn"); if (qt) qt.addEventListener("click", function () { goToday(); });
+      var qn = $("quitNextBtn"); if (qn) qn.addEventListener("click", function () { loadPractice(); });
+      var qa = $("quitAgainBtn"); if (qa) qa.addEventListener("click", startSpeedRun);
+      var qd = $("quitDailyBtn"); if (qd) qd.addEventListener("click", function () { switchMode("daily"); });
+      var qw = $("quitWAgainBtn"); if (qw) qw.addEventListener("click", startWRun);
+      var qwd = $("quitWDailyBtn"); if (qwd) qwd.addEventListener("click", function () { switchMode("daily"); });
+    }
+
+    /* ============ Winning / records / share ============ */
+    function onWin() {
+      finished = true;
+      renderBoard(); renderInput();
+      if (mode === "speed") { onSpeedWin(); return; }
+      /* Announce the win right where the player is looking — the
+         message line — and celebrate it. Without this, the last
+         progress message ("You're one rung away…") stayed on screen
+         after the winning word while the keyboard locked (finished),
+         so the win looked like it never registered: Mark played
+         EAST → FAST → FEST → WEST in MEGA WRUNG, reached the target,
+         and was told he still had a rung to go with no letters
+         responding and no confetti. Confetti now fires on every win,
+         not just new bests — it is the visible "you did it". */
+      if (mode === "wclimb") {
+        setMessage("🎉 " + puzzle.target + " — ladder " + (wclimb.stage + 1) + " of MEGA WRUNG is done! Your score is below.", "good");
+      } else {
+        setMessage("🎉 " + puzzle.target + " — ladder complete! Your score is below.", "good");
+      }
+      confettiBurst();
+      if (timerStartedAt) elapsed = (Date.now() - timerStartedAt) / 1000;
+      stopElapsedTimer();
+      var secs = Math.round(elapsed);
+      solvedCount++; updateSessionLine();
+      var steps = rungs.length - 1;
+      var optimal = findPath(puzzle.start, puzzle.target).length - 1;
+      var score = computeScore(secs, steps, optimal);
+
+      if (mode === "wclimb") { onWStageWin(secs, steps, optimal, score); return; }
+
+      var celebrate = [], yestSecs = null, prevBest = bestSeconds, isNewBest = false;
+      if (mode === "daily") {
+        var d = new Date(); d.setDate(d.getDate() + dailyOffset);
+        var key = dateKey(d);
+        var yd = new Date(d); yd.setDate(yd.getDate() - 1);
+        var yRec = records[dateKey(yd)];
+        yestSecs = yRec ? yRec.seconds : null;
+        if (prevBest === null || secs < prevBest) isNewBest = true;
+        records[key] = { seconds: secs, steps: steps };
+        if (isNewBest) bestSeconds = secs;
+        if (isNewBest) celebrate.push("🏆 New best!");
+        if (yestSecs !== null && secs < yestSecs) celebrate.push("⚡ Faster than yesterday!");
+      } else {
+        if (prevBest === null || secs < prevBest) { isNewBest = true; bestSeconds = secs; celebrate.push("🏆 New best!"); }
+      }
+      updateBestStat();
+
+      var ladderEmoji = rungs.map(function (w, i) {
+        return i === 0 ? "🟦" : (i === rungs.length - 1 ? "🟨" : "🟩");
+      }).join("");
+      var dateNice = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      var share = "🪜 WRUNG — " + dateNice + "\n" +
+        puzzle.start + " ↑ " + puzzle.target + " in " + fmt(secs) + " · " + steps + " steps up" +
+        (steps === optimal ? " (perfect route!)" : " (shortest is " + optimal + ")") + "\n" +
+        "🏆 Score: " + score + " / 1,000\n" +
+        ladderEmoji + "\n" + rungs.join(" ↑ ");
+      if (celebrate.length) share += "\n" + celebrate.join(" ");
+
+      var html = "";
+      html += "<h2>" + (mode === "daily" ? "Ladder climbed! 🎉" : "Practice ladder done! 🎉") + "</h2>";
+      if (celebrate.length) {
+        html += '<div class="celebrate">' + celebrate.map(function (c, i) {
+          return '<span class="badge' + (i ? " teal" : "") + '">' + c + "</span>";
+        }).join("") + "</div>";
+      }
+      html += "<p>Bottom rung " + puzzle.start + " ↑ top rung " + puzzle.target + " in <strong>" + steps + " steps</strong>" +
+        (hintsUsed ? " · " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints") + " used" : " · no hints") + ".</p>";
+      var extraSteps = steps - optimal;
+      var scoreNote = "−" + secs + (secs === 1 ? " point" : " points") + " for time" +
+        (extraSteps > 0
+          ? " · −" + (extraSteps * 100) + " for " + extraSteps + (extraSteps === 1 ? " step" : " steps") + " past the shortest route"
+          : " · perfect route, no step penalty");
+      html += '<div class="score-hero"><div class="score-label">Your score</div>' +
+        '<div class="score-value">' + score + '<span class="score-max"> / 1,000</span></div>' +
+        '<div class="score-note">' + scoreNote + "</div></div>";
+      html += '<div class="result-grid">' +
+        statBox("Your time", fmt(secs), false) +
+        statBox("Yesterday", mode === "daily" ? (yestSecs === null ? "—" : fmt(yestSecs)) : "—", yestSecs !== null && secs < yestSecs) +
+        statBox("Personal best", fmt(bestSeconds), isNewBest) +
+        statBox("Shortest route", optimal + " steps", steps === optimal) +
+        "</div>";
+      if (mode === "daily" && yestSecs === null) {
+        html += "<p>Yesterday has no time yet on this visit — play yesterday's ladder and tomorrow-you gets a time to chase.</p>";
+      }
+      if (mode === "daily" && yestSecs !== null && secs >= yestSecs) {
+        html += "<p>Yesterday's you was quicker (" + fmt(yestSecs) + "). Tomorrow's ladder is a fresh chance to take the crown back.</p>";
+      }
+      html += '<div class="share-box" id="shareText">' + share.replace(/</g, "&lt;") + "</div>";
+      html += '<div class="actions">' +
+        '<button class="btn primary" id="copyShareBtn" type="button">Copy result</button>' +
+        (mode === "daily" && dailyOffset === 0 ? '<button class="btn" id="winYesterdayBtn" type="button">Play yesterday\'s ladder</button>' : "") +
+        (mode === "daily" && dailyOffset === -1 ? '<button class="btn" id="winTodayBtn" type="button">Back to today\'s ladder</button>' : "") +
+        (mode === "practice" ? '<button class="btn amber" id="winNextBtn" type="button">🎲 Another practice ladder</button>' : "") +
+        '<button class="btn" id="winReplayBtn" type="button">↺ Replay this ladder</button>' +
+        "</div>";
+      var panel = $("winPanel");
+      panel.innerHTML = html;
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (isNewBest) confettiBurst();
+      $("copyShareBtn").addEventListener("click", function () { copyShare(share, this); });
+      var yb = $("winYesterdayBtn"); if (yb) yb.addEventListener("click", function () { goYesterday(); });
+      var tb = $("winTodayBtn"); if (tb) tb.addEventListener("click", function () { goToday(); });
+      var nb = $("winNextBtn"); if (nb) nb.addEventListener("click", function () { loadPractice(); });
+      $("winReplayBtn").addEventListener("click", function () { restartLadder(); });
+    }
+    function statBox(label, value, beat) {
+      return '<div class="stat' + (beat ? " beat" : "") + '"><div class="s-label">' + label +
+        '</div><div class="s-value">' + value + "</div></div>";
+    }
+    function copyShare(text, btn) {
+      function done() { btn.textContent = "Copied ✓"; setTimeout(function () { btn.textContent = "Copy result"; }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      } else fallback();
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Select the text above to copy"; }
+        document.body.removeChild(ta);
+      }
+    }
+    function confettiBurst() {
+      var box = $("confetti");
+      box.innerHTML = "";
+      var colors = ["#0f766e", "#f2a007", "#d9480f", "#2dd4bf", "#fbbf24"];
+      for (var i = 0; i < 42; i++) {
+        var el = document.createElement("i");
+        el.style.left = (Math.random() * 100) + "%";
+        el.style.background = colors[i % colors.length];
+        el.style.animationDelay = (Math.random() * 0.35) + "s";
+        el.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+        box.appendChild(el);
+      }
+      box.classList.remove("hidden");
+      setTimeout(function () { box.classList.add("hidden"); box.innerHTML = ""; }, 2400);
+    }
+
+    /* ============ MEGA WRUNG ============ */
+    /* The progress map: four little ladders tracing an M — the
+       logo's W spun 180°, so the climb starts at the bottom left.
+       Finished legs light up teal, the leg you're on glows amber, and
+       the legs still to come stay faint. */
+    function renderWMap(shape) {
+      /* A tight, narrow shape like the W in the logo: the four ladders
+         fold in toward the middle instead of spreading wide, so the
+         outer legs angle in steeply. Same viewBox — the letter just
+         sits compact in the centre of it. The default shape is the M
+         the run is actually climbed in (up, down, up, down, starting
+         and ending on the ground); shape "W" draws the logo's own
+         orientation for the start-of-run spin. */
+      var pts = shape === "W"
+        ? [[56, 14], [94, 70], [130, 14], [166, 70], [204, 14]]
+        : [[56, 74], [94, 18], [130, 74], [166, 18], [204, 74]];
+      var banked = wclimb.scores.reduce(function (a, b) { return a + b; }, 0);
+      var html = '<svg viewBox="0 0 260 88" role="img" aria-label="MEGA WRUNG progress: ' +
+        Math.min(wclimb.stage + 1, 4) + ' of 4 ladders">';
+      for (var i = 0; i < 4; i++) {
+        var p = pts[i], q = pts[i + 1];
+        var dx = q[0] - p[0], dy = q[1] - p[1];
+        var L = Math.sqrt(dx * dx + dy * dy);
+        var nx = -dy / L * 5.5, ny = dx / L * 5.5;
+        var state = i < wclimb.stage ? "done" : (i === wclimb.stage ? "current" : "todo");
+        var col = state === "done" ? "var(--teal)" : (state === "current" ? "var(--amber)" : "var(--line)");
+        var wdt = state === "current" ? 3.4 : 2.6;
+        html += '<line x1="' + (p[0] + nx).toFixed(1) + '" y1="' + (p[1] + ny).toFixed(1) +
+          '" x2="' + (q[0] + nx).toFixed(1) + '" y2="' + (q[1] + ny).toFixed(1) +
+          '" style="stroke:' + col + '" stroke-width="' + wdt + '" stroke-linecap="round"/>';
+        html += '<line x1="' + (p[0] - nx).toFixed(1) + '" y1="' + (p[1] - ny).toFixed(1) +
+          '" x2="' + (q[0] - nx).toFixed(1) + '" y2="' + (q[1] - ny).toFixed(1) +
+          '" style="stroke:' + col + '" stroke-width="' + wdt + '" stroke-linecap="round"/>';
+        for (var t = 0.22; t < 0.95; t += 0.24) {
+          var cx = p[0] + dx * t, cy = p[1] + dy * t;
+          html += '<line x1="' + (cx + nx).toFixed(1) + '" y1="' + (cy + ny).toFixed(1) +
+            '" x2="' + (cx - nx).toFixed(1) + '" y2="' + (cy - ny).toFixed(1) +
+            '" style="stroke:' + col + '" stroke-width="' + wdt + '" stroke-linecap="round"/>';
+        }
+        var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2 + (dy > 0 ? 17 : -9);
+        html += '<text x="' + mx + '" y="' + my + '" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--ink-faint)">' + (i + 1) + "</text>";
+      }
+      for (var vi = 0; vi < pts.length; vi++) {
+        html += '<circle cx="' + pts[vi][0] + '" cy="' + pts[vi][1] + '" r="3.2" style="fill:' +
+          (vi <= wclimb.stage ? "var(--teal)" : "var(--ink-faint)") + '"/>';
+      }
+      html += "</svg>";
+      $("wMapSvg").innerHTML = html;
+      if (wclimb.stage >= 4) {
+        $("wMapCaption").innerHTML = "The whole M, climbed — 🏆 <strong>" + banked + " / 4,000</strong>";
+      } else {
+        var leg = wclimb.legs[wclimb.stage];
+        $("wMapCaption").innerHTML = "Ladder <strong>" + (wclimb.stage + 1) + " of 4</strong> · " +
+          leg.start.length + " letters · " + (wclimb.stage % 2 === 0 ? "climbing up ⬆" : "heading down ⬇") +
+          (wclimb.scores.length ? " · banked <strong>" + banked + "</strong>" : "");
+      }
+    }
+    /* Start-of-run flourish: the map first shows the ladders as the
+       logo's W, then the whole letter spins 180° and lands as the M
+       the run is climbed in — you always start at the bottom.
+       Reduced-motion players skip the spin and get the M at once. */
+    var wSpinToken = 0;
+    function playWIntroSpin() {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) { renderWMap(); return; }
+      var token = ++wSpinToken;
+      renderWMap("W");
+      $("wMapCaption").innerHTML = "The <strong>W</strong> spins into an <strong>M</strong> — climbing starts at the bottom ⬆";
+      var svg = $("wMapSvg").querySelector("svg");
+      if (!svg) { renderWMap(); return; }
+      svg.style.transform = "rotate(0deg)";
+      void svg.getBoundingClientRect();
+      svg.style.transition = "transform .9s cubic-bezier(.45,.05,.35,1)";
+      svg.style.transform = "rotate(180deg)";
+      setTimeout(function () {
+        if (token !== wSpinToken || mode !== "wclimb") return;
+        renderWMap();
+      }, 980);
+    }
+    function pickWLegs() {
+      var now = new Date();
+      var seed = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000) + wRunCount * 13;
+      function pick(pool, salt, avoid) {
+        var idx = (((seed * 7 + salt * 3) % pool.length) + pool.length) % pool.length;
+        if (avoid && pool[idx] === avoid) idx = (idx + 1) % pool.length;
+        return pool[idx];
+      }
+      var l1 = pick(W_PUZZLES_4, 1, null);
+      var l3 = pick(W_PUZZLES_4, 5, l1);
+      var l2 = pick(W_PUZZLES_DOWN, 2, null);
+      var l4 = pick(W_PUZZLES_DOWN, 9, l2);
+      return [l1, l2, l3, l4];
+    }
+    function startWRun() {
+      wRunCount++;
+      wclimb.scores = [];
+      wclimb.legs = pickWLegs();
+      wclimb.active = true;
+      startWStage(0);
+      playWIntroSpin();
+    }
+    function startWStage(i) {
+      wclimb.stage = i;
+      climbDown = i % 2 === 1;
+      var leg = wclimb.legs[i];
+      $("timerLabel").textContent = "Your time";
+      $("timerStat").classList.remove("urgent");
+      $("dateLine").textContent = "MEGA WRUNG · ladder " + (i + 1) + " of 4 · " + (climbDown ? "heading down ⬇" : "climbing up ⬆");
+      loadPuzzle(leg, false);
+      renderWMap();
+      setMessage("Ladder " + (i + 1) + " of MEGA WRUNG: " + (climbDown ? "head down" : "climb up") +
+        " from " + leg.start + " to " + leg.target + " — " + leg.start.length +
+        " letters, one letter at a time.", "");
+    }
+    function wScoreNote(secs, steps, optimal) {
+      var extraSteps = steps - optimal;
+      return "−" + secs + (secs === 1 ? " point" : " points") + " for time" +
+        (extraSteps > 0
+          ? " · −" + (extraSteps * 100) + " for " + extraSteps + (extraSteps === 1 ? " step" : " steps") + " past the shortest route"
+          : " · perfect route, no step penalty");
+    }
+    function onWStageWin(secs, steps, optimal, score) {
+      wclimb.scores.push(score);
+      var stageNo = wclimb.stage + 1;
+      var banked = wclimb.scores.reduce(function (a, b) { return a + b; }, 0);
+      var leg = puzzle;
+      var html = "";
+      html += '<div class="score-hero"><div class="score-label">Ladder ' + stageNo + ' score</div>' +
+        '<div class="score-value">' + score + '<span class="score-max"> / 1,000</span></div>' +
+        '<div class="score-note">' + wScoreNote(secs, steps, optimal) + "</div></div>";
+      if (wclimb.stage < 3) {
+        wclimb.stage++;
+        renderWMap();
+        var next = wclimb.legs[wclimb.stage];
+        html = "<h2>Ladder " + stageNo + " done! " + (stageNo % 2 === 1 ? "⬆" : "⬇") + " 🎉</h2>" +
+          "<p>" + leg.start + " → " + leg.target + " in <strong>" + steps + " steps</strong> and " + fmt(secs) +
+          (hintsUsed ? " · " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints") + " used" : " · no hints") +
+          ". " + (4 - stageNo) + (4 - stageNo === 1 ? " ladder" : " ladders") + " of MEGA WRUNG to go.</p>" + html;
+        html += '<div class="result-grid">' +
+          statBox("Stage time", fmt(secs), false) +
+          statBox("Steps", String(steps), steps === optimal) +
+          statBox("Shortest route", optimal + " steps", false) +
+          statBox("MEGA banked", banked + " / 4,000", false) +
+          "</div>";
+        html += '<div class="actions"><button class="btn primary" id="wNextBtn" type="button">Next ladder ▸ ' +
+          "Ladder " + (wclimb.stage + 1) + " · " + (wclimb.stage % 2 === 0 ? "⬆ up" : "⬇ down") + " · " +
+          next.start.length + " letters · " + next.start + " → " + next.target + "</button></div>";
+        var panel = $("winPanel");
+        panel.innerHTML = html;
+        panel.classList.remove("hidden");
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        $("wNextBtn").addEventListener("click", function () { startWStage(wclimb.stage); });
+      } else {
+        wclimb.stage = 4;
+        wclimb.active = false;
+        renderWMap();
+        var total = banked;
+        var isBest = wBest === null || total > wBest;
+        if (isBest) wBest = total;
+        updateBestStat();
+        var dateNice = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+        var arrows = ["⬆", "⬇", "⬆", "⬇"];
+        var lines = wclimb.legs.map(function (lg, i) {
+          return arrows[i] + " " + lg.start + " → " + lg.target + " · " + wclimb.scores[i] + " / 1,000";
+        });
+        var share = "🪜 WRUNG — MEGA WRUNG · " + dateNice + "\n" + lines.join("\n") +
+          "\n🏆 MEGA WRUNG total: " + total + " / 4,000" +
+          "\nGot the Dub! 🏆";
+        html = "<h2>You climbed the whole M — Got the Dub! 🏆</h2>" +
+          (isBest && total > 0 ? '<div class="celebrate"><span class="badge">🏆 Best MEGA run yet!</span></div>' : "") +
+          "<p>Up, down, up, down — all four ladders, finishing at the bottom right of the M, back on the ground where you started.</p>" + html;
+        html += '<div class="result-grid">' + wclimb.legs.map(function (lg, i) {
+          return statBox("Ladder " + (i + 1) + " " + arrows[i] + " " + lg.start.length + "-letter",
+            String(wclimb.scores[i]), false);
+        }).join("") + "</div>";
+        html += '<div class="share-box" id="shareText">' + share.replace(/</g, "&lt;") + "</div>";
+        html += '<div class="actions">' +
+          '<button class="btn primary" id="copyShareBtn" type="button">Copy result</button>' +
+          '<button class="btn amber" id="wAgainBtn" type="button">↺ Run MEGA WRUNG again</button>' +
+          '<button class="btn" id="wDailyBtn" type="button">Back to the daily ladder</button></div>';
+        var panel2 = $("winPanel");
+        panel2.innerHTML = html;
+        panel2.classList.remove("hidden");
+        panel2.scrollIntoView({ behavior: "smooth", block: "start" });
+        confettiBurst();
+        $("copyShareBtn").addEventListener("click", function () { copyShare(share, this); });
+        $("wAgainBtn").addEventListener("click", startWRun);
+        $("wDailyBtn").addEventListener("click", function () { switchMode("daily"); });
+      }
+    }
+
+    /* ============ Speed Run ============ */
+    function startSpeedRun() {
+      speed.running = true; speed.score = 0; speed.steps = 0; speed.timeLeft = 75;
+      speed.queue = SPEED_INDEXES.slice();
+      for (var i = speed.queue.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = speed.queue[i]; speed.queue[i] = speed.queue[j]; speed.queue[j] = t;
+      }
+      speed.qi = 0;
+      $("speedPanel").classList.add("hidden");
+      $("timerLabel").textContent = "Time left";
+      $("startSpeedBtn").classList.add("hidden");
+      loadSpeedPuzzle();
+      clearInterval(speed.int);
+      speed.int = setInterval(function () {
+        speed.timeLeft -= 0.25;
+        if (speed.timeLeft <= 10.25) $("timerStat").classList.add("urgent");
+        if (speed.timeLeft <= 0) { speed.timeLeft = 0; endSpeedRun(false); }
+        $("timerValue").textContent = fmt(Math.ceil(speed.timeLeft));
+      }, 250);
+      $("timerValue").textContent = fmt(speed.timeLeft);
+    }
+    function loadSpeedPuzzle() {
+      stopElapsedTimer();
+      var idx = speed.queue[speed.qi % speed.queue.length];
+      loadPuzzle(PUZZLES[idx], true);
+      stopElapsedTimer();
+      $("timerValue").textContent = fmt(Math.ceil(speed.timeLeft));
+      setMessage("⚡ Ladder " + (speed.score + 1) + ": " + puzzle.start + " ↑ " + puzzle.target + " — climb!", "");
+    }
+    function onSpeedWin() {
+      speed.score++;
+      speed.steps += rungs.length - 1;
+      solvedCount++; updateSessionLine();
+      speed.qi++;
+      finished = false;
+      loadSpeedPuzzle();
+      setMessage("⚡ Got it! Ladder " + speed.score + " done — next one, clock's ticking!", "good");
+    }
+    function endSpeedRun(timeUp) {
+      clearInterval(speed.int);
+      speed.running = false;
+      finished = true;
+      stopElapsedTimer();
+      $("timerStat").classList.remove("urgent");
+      $("timerValue").textContent = "0:00";
+      var isBest = speed.score > speed.best;
+      if (isBest) speed.best = speed.score;
+      updateBestStat();
+      renderInput();
+      setMessage("Time! Run over.", "");
+      var share = "🪜 WRUNG — Speed Run ⚡\n" +
+        speed.score + (speed.score === 1 ? " ladder" : " ladders") + " climbed in 75 seconds · " +
+        speed.steps + " total steps" + (isBest && speed.score > 0 ? "\n🏆 New best run!" : "");
+      var html = "<h2>⏱️ Time's up!</h2>";
+      if (isBest && speed.score > 0) html += '<div class="celebrate"><span class="badge">🏆 New best run!</span></div>';
+      html += "<p>You climbed <strong>" + speed.score + (speed.score === 1 ? " ladder" : " ladders") + "</strong> in 75 seconds" +
+        (speed.steps ? " using " + speed.steps + " steps in total." : ".") + "</p>";
+      html += '<div class="result-grid">' +
+        statBox("Ladders", String(speed.score), isBest) +
+        statBox("Total steps", String(speed.steps), false) +
+        statBox("Best run", speed.best + (speed.best === 1 ? " ladder" : " ladders"), false) +
+        statBox("Mode", "75 sec", false) + "</div>";
+      html += '<div class="share-box">' + share + "</div>";
+      html += '<div class="actions"><button class="btn primary" id="copySpeedBtn" type="button">Copy result</button>' +
+        '<button class="btn amber" id="againSpeedBtn" type="button">▶ Run it again</button>' +
+        '<button class="btn" id="backDailyBtn" type="button">Back to the calm daily ladder</button></div>';
+      var panel = $("speedPanel");
+      panel.innerHTML = html;
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      $("startSpeedBtn").classList.remove("hidden");
+      $("copySpeedBtn").addEventListener("click", function () { copyShare(share, this); });
+      $("againSpeedBtn").addEventListener("click", startSpeedRun);
+      $("backDailyBtn").addEventListener("click", function () { switchMode("daily"); });
+      if (isBest && speed.score > 0) confettiBurst();
+    }
+
+    /* ============ Mode switching / misc controls ============ */
+    function restartLadder() {
+      if (mode === "speed") {
+        if (speed.running) { loadPuzzle(puzzle, true); stopElapsedTimer(); $("timerValue").textContent = fmt(Math.ceil(speed.timeLeft)); setMessage("Ladder restarted — clock still ticking!", ""); }
+        return;
+      }
+      loadPuzzle(puzzle, false);
+    }
+    function goYesterday() { dailyOffset = -1; syncDayButtons(); loadDaily(); }
+    function goToday() { dailyOffset = 0; syncDayButtons(); loadDaily(); }
+    function syncDayButtons() {
+      $("yesterdayBtn").classList.toggle("hidden", !(mode === "daily" && dailyOffset === 0));
+      $("todayBtn").classList.toggle("hidden", !(mode === "daily" && dailyOffset === -1));
+    }
+    function switchMode(next) {
+      if (mode === "speed" && speed.running) { clearInterval(speed.int); speed.running = false; }
+      stopElapsedTimer();
+      mode = next;
+      climbDown = false;
+      wclimb.active = false;
+      ["daily", "speed", "practice", "wclimb"].forEach(function (m) {
+        $("tab-" + m).setAttribute("aria-selected", m === next ? "true" : "false");
+      });
+      $("speedBanner").classList.toggle("on", next === "speed");
+      $("wMapWrap").classList.toggle("hidden", next !== "wclimb");
+      $("newPracticeBtn").classList.toggle("hidden", next !== "practice");
+      $("startSpeedBtn").classList.toggle("hidden", next !== "speed");
+      syncDayButtons();
+      $("timerStat").classList.remove("urgent");
+      if (next === "daily") { loadDaily(); }
+      else if (next === "practice") { loadPractice(); }
+      else if (next === "wclimb") { startWRun(); }
+      else {
+        $("dateLine").textContent = "Speed Run · 75 seconds · as many ladders as you can";
+        $("timerLabel").textContent = "Time left";
+        speed.timeLeft = 75;
+        loadPuzzle(PUZZLES[SPEED_INDEXES[0]], false);
+        stopElapsedTimer();
+        $("timerValue").textContent = fmt(75);
+        setMessage("Press Start Speed Run when you're ready.", "");
+      }
+      updateBestStat();
+    }
+
+    /* ============ Voice entry (hands-free) ============
+       Tap 🎤 Say it, say the whole word out loud, and it lands on the
+       footprints and steps up on its own — no spelling letter by
+       letter (recognition is far better at whole words, and every
+       guess here is a real word anyway). Uses the browser's built-in
+       speech recognition (Chrome / Edge, newer Safari); the button
+       only appears where the browser offers it, and typing is
+       untouched everywhere. Chrome sends the audio to Google's
+       speech service, so it needs an internet connection and a
+       one-time microphone permission. */
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var recog = null, listening = false;
+    function stopListening() {
+      if (recog && listening) { try { recog.stop(); } catch (e) {} }
+    }
+    function setupMic() {
+      if (!SpeechRec) return; /* unsupported browser: button stays hidden */
+      $("micBtn").classList.remove("hidden");
+      $("micBtn").addEventListener("click", toggleMic);
+    }
+    /* Is the mic unreachable because of the window around the game?
+       When the game runs embedded inside another app window that
+       hasn't passed microphone access through to it, speech
+       recognition can't raise a permission request at all — it just
+       fails instantly with "not-allowed", even though the
+       microphone itself works fine everywhere else. Detect that
+       case so the message can say so, instead of blaming browser
+       settings the player can't change from in here. */
+    function micBlockedByFrame() {
+      try {
+        if (window.self === window.top) return false;
+        var pp = document.permissionsPolicy || document.featurePolicy;
+        if (pp && typeof pp.allowsFeature === "function") return !pp.allowsFeature("microphone");
+      } catch (e) {}
+      return false;
+    }
+    function micFrameMessage() {
+      setMessage("Your microphone is fine — but the window WRUNG is running in isn't passing mic access through to the game, so voice can't reach it here. Typing works as always.", "error");
+    }
+    function toggleMic() {
+      if (listening) { stopListening(); return; }
+      if (finished) return;
+      if (mode === "speed" && !speed.running) {
+        setMessage("Start the run first — then tap 🎤 and say your word.", "");
+        return;
+      }
+      if (micBlockedByFrame()) { micFrameMessage(); return; }
+      /* Ask for the microphone directly before starting recognition.
+         Recognition on its own fails instantly with "not-allowed" in
+         windows where it can't raise the permission request (embedded
+         pages are the usual case); getUserMedia raises the real
+         request, and its answer separates "permission actually
+         denied" from "this window can't do voice at all". Once the
+         mic check passes, recognition starts with permission
+         already granted. */
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        setMessage("Asking for the microphone…", "");
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          startListening();
+        }).catch(function (err) {
+          if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+            if (micBlockedByFrame()) { micFrameMessage(); }
+            else {
+              setMessage("Microphone permission is off for this page — allow the mic for this site in your browser settings, then tap 🎤 again. Typing works as always.", "error");
+            }
+          } else if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) {
+            setMessage("No microphone was found on this device — typing works as always.", "error");
+          } else {
+            setMessage("Couldn't reach the microphone — typing works as always.", "error");
+          }
+        });
+      } else {
+        startListening();
+      }
+    }
+    function startListening() {
+      recog = new SpeechRec();
+      recog.lang = "en-US";
+      recog.interimResults = false;
+      recog.maxAlternatives = 3;
+      recog.onresult = function (ev) {
+        /* prefer the alternative that is exactly the rung's length —
+           a mis-hear of the right length still plays fair, and the
+           usual rejections (not in the list, two letters changed)
+           explain themselves from there */
+        var res = ev.results[0], heard = "";
+        for (var i = 0; i < res.length; i++) {
+          var t = (res[i].transcript || "").toUpperCase().replace(/[^A-Z]/g, "");
+          if (t.length === puzzle.start.length) { heard = t; break; }
+          if (!heard) heard = t;
+        }
+        if (heard.length !== puzzle.start.length) {
+          setMessage("Heard “" + (heard || "…") + "” — say a whole " + puzzle.start.length + "-letter word.", "error");
+          shake();
+          return;
+        }
+        input = heard;
+        renderInput();
+        setMessage("Heard: " + heard + " — stepping " + (climbDown ? "down" : "up") + "…", "good");
+        /* a beat so the player sees the word land on the footprints
+           before it plays; the guard means a hand edit in that beat
+           wins and nothing is submitted over it */
+        setTimeout(function () {
+          if (!finished && input === heard) submitWord();
+        }, 550);
+      };
+      recog.onerror = function (ev) {
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+          /* the mic itself already checked out above (or couldn't be
+             checked) — it's this window's speech service refusing,
+             so don't tell the player their microphone is blocked */
+          if (micBlockedByFrame()) { micFrameMessage(); }
+          else {
+            setMessage("Voice entry was blocked in this window — your microphone may be fine elsewhere, but this window won't pass it to the game. Typing works as always.", "error");
+          }
+        } else if (ev.error === "no-speech") {
+          setMessage("Didn't catch anything — tap 🎤 and say the whole word.", "error");
+        } else if (ev.error === "network") {
+          setMessage("Voice entry needs an internet connection in this browser — typing works as always.", "error");
+        } else if (ev.error !== "aborted") {
+          setMessage("Voice entry hiccupped — typing works as always.", "error");
+        }
+      };
+      recog.onend = function () {
+        listening = false;
+        var b = $("micBtn");
+        b.classList.remove("listening");
+        b.textContent = "🎤 Say it";
+      };
+      try {
+        recog.start();
+        listening = true;
+        var b = $("micBtn");
+        b.classList.add("listening");
+        b.textContent = "🎤 Listening…";
+        setMessage("Listening… say your whole word out loud.", "");
+      } catch (e) { /* a session was already running; its onend tidies up */ }
+    }
+
+    /* ============ Keyboard ============ */
+    function buildKeyboard() {
+      var rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+      var kb = $("keyboard");
+      rows.forEach(function (rowStr, ri) {
+        var row = document.createElement("div");
+        row.className = "kb-row";
+        if (ri === 2) {
+          var enter = document.createElement("button");
+          enter.type = "button"; enter.className = "key wide"; enter.textContent = "Enter";
+          enter.setAttribute("aria-label", "Enter word");
+          enter.addEventListener("click", function () { pressKey("ENTER"); });
+          row.appendChild(enter);
+        }
+        rowStr.split("").forEach(function (ch) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "key"; b.textContent = ch;
+          b.setAttribute("aria-label", "Letter " + ch);
+          b.addEventListener("click", function () { pressKey(ch); });
+          row.appendChild(b);
+        });
+        if (ri === 2) {
+          var back = document.createElement("button");
+          back.type = "button"; back.className = "key wide"; back.textContent = "⌫";
+          back.setAttribute("aria-label", "Delete letter");
+          back.addEventListener("click", function () { pressKey("BACK"); });
+          row.appendChild(back);
+        }
+        kb.appendChild(row);
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Enter") { pressKey("ENTER"); e.preventDefault(); }
+      else if (e.key === "Backspace") { pressKey("BACK"); e.preventDefault(); }
+      else if (/^[a-zA-Z]$/.test(e.key)) pressKey(e.key.toUpperCase());
+    });
+
+    /* ============ Wire up ============ */
+    ["daily", "speed", "practice", "wclimb"].forEach(function (m) {
+      $("tab-" + m).addEventListener("click", function () { switchMode(m); });
+    });
+    $("hintBtn").addEventListener("click", useHint);
+    $("quitBtn").addEventListener("click", onQuitClick);
+    $("restartBtn").addEventListener("click", restartLadder);
+    $("yesterdayBtn").addEventListener("click", goYesterday);
+    $("todayBtn").addEventListener("click", goToday);
+    $("newPracticeBtn").addEventListener("click", loadPractice);
+    $("startSpeedBtn").addEventListener("click", startSpeedRun);
+    buildKeyboard();
+    setupMic();
+    syncDayButtons();
+    updateSessionLine();
+    loadDaily();
+    </script>
+  </body>
+</html>
