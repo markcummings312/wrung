@@ -471,6 +471,8 @@
       .mini-ladder span b { color: var(--teal); }
       .mini-ladder i { font-style: normal; color: var(--ink-faint); }
       footer { margin-top: 28px; text-align: center; color: var(--ink-faint); font-size: .82rem; }
+      .visitcount { margin-top: 8px; text-align: center; }
+      .visitcount iframe { border: 0; background: transparent; display: block; margin: 0 auto; }
       .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
       .confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: fall 1.6s ease-in forwards; }
       @keyframes fall { to { transform: translateY(105vh) rotate(560deg); opacity: .9; } }
@@ -565,6 +567,7 @@
       </details>
 
       <footer>One new ladder every day · Come back tomorrow and beat your time</footer>
+      <div id="visitcount" class="visitcount"></div>
     </div>
     <div class="confetti hidden" id="confetti" aria-hidden="true"></div>
 
@@ -1835,6 +1838,12 @@
     syncDayButtons();
     updateSessionLine();
     loadDaily();
+    </script>
+    <script data-goatcounter="https://wrung.goatcounter.com/count" src="//gc.zgo.at/count.js"></script>
+    <script>
+      if (window.goatcounter && window.goatcounter.visit_count) {
+        window.goatcounter.visit_count({append: '#visitcount', path: 'TOTAL', no_branding: true, attr: {width: '200', height: '40'}, style: 'body { background: transparent; margin: 0; } div { border: none; background: transparent; color: #71827a; width: auto; height: auto; line-height: 1.4; } #gcvc-for { font-size: 13px; } #gcvc-views { font-size: 13px; font-weight: 600; }'});
+      }
     </script>
   </body>
 </html>
